@@ -1,6 +1,9 @@
 """Tests de l'écran géant : python3 -m unittest scripts/ecran/test_ecran.py"""
+import contextlib
+import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -211,8 +214,37 @@ class TestServeur(unittest.TestCase):
         def panne():
             raise RuntimeError("hors ligne")
 
-        serveur.rafraichir(cache, panne, T)
+        with contextlib.redirect_stderr(io.StringIO()) as log:
+            serveur.rafraichir(cache, panne, T)
         self.assertEqual(cache, {"global": 40, "maj": "X", "erreur": "hors ligne"})
+        self.assertIn("hors ligne", log.getvalue())
+
+    def test_rafraichir_echec_montre_stderr(self):
+        cache = {}
+
+        def gh_deconnecte():
+            raise subprocess.CalledProcessError(1, ["gh", "issue", "list"], stderr="please run:  gh auth login\n")
+
+        with contextlib.redirect_stderr(io.StringIO()):
+            serveur.rafraichir(cache, gh_deconnecte, T)
+        self.assertEqual(cache["erreur"], "please run:  gh auth login")
+
+    def test_cache_initial_sans_alertes(self):
+        self.assertEqual(serveur.cache_initial(T)["alertes"], [])
+
+    def test_lister_noms_accentues(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "docs/superpowers/plans"))
+            with open(os.path.join(d, "docs/superpowers/plans/2026-12-03-7-écran.md"), "w", encoding="utf-8") as f:
+                f.write("Issue: #7\n")
+            for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
+                subprocess.run(["git", *cmd], cwd=d, check=True, capture_output=True)
+            self.assertEqual(serveur.lister(d, "HEAD", "docs/superpowers/plans/"),
+                             ["docs/superpowers/plans/2026-12-03-7-écran.md"])
+
+    def test_run_tolere_un_fichier_non_utf8(self):
+        sortie = serveur._run(ICI, sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'a\\xffb')")
+        self.assertEqual(sortie, "a�b")
 
     def test_serveur_sert_json_et_page(self):
         with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False) as f:

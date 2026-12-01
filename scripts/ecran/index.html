@@ -242,7 +242,8 @@ function fraicheur() {
   const f = $('fraicheur');
   if (!donnees || !donnees.maj) {
     f.className = 'figee';
-    f.textContent = 'en attente de la première collecte';
+    const erreur = donnees && donnees.erreur && donnees.erreur !== 'première collecte en cours' ? String(donnees.erreur) : '';
+    f.textContent = erreur ? `Collecte impossible · ${erreur.slice(0, 80)}` : 'en attente de la première collecte';
     return;
   }
   const age = (Date.now() - Date.parse(donnees.maj)) / 1000;
@@ -267,7 +268,7 @@ function rendre(d) {
   $('alertes').classList.toggle('ras', alertes.length === 0);
   const liste = $('alertes-liste');
   liste.replaceChildren();
-  if (!alertes.length) liste.append(el('span', 'ras-texte', 'RAS : rien à signaler'));
+  if (!alertes.length) liste.append(d.maj ? el('span', 'ras-texte', 'RAS : rien à signaler') : el('span', 'ras-texte gris', 'en attente des données'));
   alertes.slice(0, 4).forEach(a => liste.append(el('span', 'puce', a)));
   if (alertes.length > 4) liste.append(el('span', 'puce', `+${alertes.length - 4} autres`));
 

@@ -30,15 +30,21 @@ def branches_distantes(sortie: str) -> list[str]:
 
 
 def _run(repo: str, *cmd: str) -> str:
-    return subprocess.run(cmd, cwd=repo, timeout=20, check=True, capture_output=True, text=True).stdout
+    # errors="replace" : un fichier mal encodé ne doit pas figer tout l'écran
+    return subprocess.run(cmd, cwd=repo, timeout=20, check=True, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace").stdout
+
+
+def lister(repo: str, ref: str, dossier: str) -> list[str]:
+    """Fichiers de <ref>:<dossier>, noms accentués en clair (sans core.quotepath, « écran.md » devient "\\303\\251cran.md")."""
+    return _run(repo, "git", "-c", "core.quotepath=off", "ls-tree", "--name-only", ref, dossier).splitlines()
 
 
 def collecter(repo: str) -> dict:
     """Mêmes sources que /point. Toute erreur (réseau, gh) remonte : rafraichir() garde alors les données."""
     _run(repo, "git", "fetch", "-q", "origin")
     membres = [calcul.lire_profil(_run(repo, "git", "show", f"origin/main:{f}"))
-               for f in _run(repo, "git", "ls-tree", "--name-only", "origin/main", "equipe/").splitlines()
-               if f.endswith(".md")]
+               for f in lister(repo, "origin/main", "equipe/") if f.endswith(".md")]
     issues = json.loads(_run(repo, "gh", "issue", "list", "--state", "all", "--limit", "300", "--json",
                              "number,title,state,stateReason,assignees,labels,createdAt"))
     prs = json.loads(_run(repo, "gh", "pr", "list", "--state", "all", "--limit", "100", "--json",
@@ -48,13 +54,14 @@ def collecter(repo: str) -> dict:
                for b in branches if b != "main"}
     plans = [(chemin, _run(repo, "git", "show", f"origin/{b}:{chemin}"))
              for b in branches
-             for chemin in _run(repo, "git", "ls-tree", "--name-only", f"origin/{b}", "docs/superpowers/plans/").splitlines()
-             if chemin.endswith(".md")]
+             for chemin in lister(repo, f"origin/{b}", "docs/superpowers/plans/") if chemin.endswith(".md")]
     return {"membres": membres, "issues": issues, "prs": prs, "retards": retards, "plans": plans}
 
 
 def cache_initial(maintenant: datetime) -> dict:
-    return {**calcul.construire(SOURCES_VIDES, maintenant), "maj": None, "erreur": "première collecte en cours"}
+    # Pas d'alertes tant qu'aucune collecte n'a réussi : des sources vides en inventeraient (« sans responsable »).
+    return {**calcul.construire(SOURCES_VIDES, maintenant), "alertes": [], "maj": None,
+            "erreur": "première collecte en cours"}
 
 
 def rafraichir(cache: dict, collecteur: Callable[[], dict], maintenant: datetime,
@@ -62,7 +69,9 @@ def rafraichir(cache: dict, collecteur: Callable[[], dict], maintenant: datetime
     try:
         donnees = calculer(collecteur(), maintenant)
     except Exception as e:  # hors ligne, gh déconnecté… : on garde les dernières données, la page affiche « figées »
-        cache["erreur"] = str(e) or type(e).__name__
+        sortie = getattr(e, "stderr", None)
+        cache["erreur"] = (sortie.strip() if isinstance(sortie, str) and sortie.strip() else str(e)) or type(e).__name__
+        print(f"écran : collecte impossible : {cache['erreur']}", file=sys.stderr, flush=True)
         return
     cache.update(donnees, maj=maintenant.isoformat(timespec="seconds"), erreur=None)
 

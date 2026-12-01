@@ -19,8 +19,8 @@ Propose ensuite de se l'assigner.
 Montre les tâches (propose d'abord celles du pôle du membre, lu dans `equipe/*.md` via sa ligne `github:`). Après son choix : `gh issue edit <n> --add-assignee @me`. Puis demande « Tu la commences ? » (oui → *Commencer*).
 
 ## Commencer
-Avant de coder une tâche. Si un fichier de `docs/superpowers/plans/` contient `Issue: #<n>`, montre-le et arrête-toi.
-Sinon lis l'issue (`gh issue view <n>`) et écris `docs/superpowers/plans/<AAAA-MM-JJ>-<n>-<slug du titre>.md` :
+Avant de coder une tâche. Si un fichier de `docs/superpowers/plans/` porte exactement cette issue (`grep -lE 'Issue:\**[[:space:]]*#<n>([^0-9]|$)' docs/superpowers/plans/*.md` : #1 ne doit pas trouver le plan de #12), montre-le et arrête-toi.
+Sinon lis l'issue (`gh issue view <n>`) et écris `docs/superpowers/plans/<AAAA-MM-JJ>-<n>-<slug du titre>.md` (slug ASCII comme pour `/sujet` : minuscules, accents retirés, hors `a-z0-9` → `-`) :
 titre de l'issue en `#`, ligne vide, `Issue: #<n>`, ligne vide, puis 3 à 8 étapes `- [ ] <verbe + résultat, 10 à 20 min>`, la dernière toujours `- [ ] Livrer : /sync livrer`.
 Pas de spec ni de relecture : c'est une check-list. Le hook la pousse, elle apparaît sur l'écran géant.
 Chaque étape finie : coche sa case (`- [x]`) tout de suite.

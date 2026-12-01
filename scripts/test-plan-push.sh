@@ -53,6 +53,22 @@ avant=$(n); printf -- '- [x] b\n' >> docs/superpowers/plans/p.md
 hook 'C:\\w\\docs\\superpowers\\plans\\p.md' >/dev/null
 expect "chemin Windows reconnu" "$((avant + 1))" "$(n)"
 
+printf -- '- [x] c\n' >> docs/superpowers/plans/p.md
+git add docs/superpowers/plans/p.md && c "commit de la session"
+hook "$PWD/docs/superpowers/plans/p.md" >/dev/null
+expect "plan déjà commité par la session : poussé quand même" "$(git rev-parse HEAD)" "$(git ls-remote origin refs/heads/lea | cut -f1)"
+
+avant=$(n)
+hook "$PWD/docs/superpowers/plans/../../../README.md" >/dev/null
+expect "chemin avec .. : aucun commit" "$avant" "$(n)"
+
+printf '#!/bin/sh\nexit 1\n' > "$t/bin/gpg-ko" && chmod +x "$t/bin/gpg-ko"
+git config commit.gpgsign true && git config gpg.program "$t/bin/gpg-ko"
+avant=$(n); printf -- '- [ ] d\n' >> docs/superpowers/plans/p.md
+hook "$PWD/docs/superpowers/plans/p.md" >/dev/null
+expect "signature gpg activée : commit sans rien demander" "$((avant + 1))" "$(n)"
+git config --unset commit.gpgsign
+
 git switch -q main
 avant=$(n); printf '# Q\n\n- [ ] a\n' > docs/superpowers/plans/q.md
 hook "$PWD/docs/superpowers/plans/q.md" >/dev/null

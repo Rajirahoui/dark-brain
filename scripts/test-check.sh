@@ -22,6 +22,17 @@ expect "téléphone bloqué" 1 "$(run)"; git rm -qf b.txt
 printf 'prenom.nom%sexemple.fr\n' @ > c.txt; git add c.txt
 expect "e-mail bloqué" 1 "$(run)"; git rm -qf c.txt
 
+# Clés d'API : fabriquées par morceaux (préfixe|corps) pour que ce fichier n'en contienne aucune.
+for k in 'sk-|ant-api03-abcdefghijklmnopqrstuv' 'ghp_|abcdefghijklmnopqrstuvwxyzABCDEFGHIJ' \
+         'github_pat_|11ABCDEFGHIJKLMNOP_abcdef' 'AKIA|ABCDEFGHIJKLMNOP' \
+         'AIza|SyAbcdefghijklmnopqrstuvwxyzABCDEFG' 'xoxb-|12345-abcdefghij' \
+         '-----BEGIN RSA |PRIVATE KEY-----'; do
+  printf 'cle = %s%s\n' "${k%%|*}" "${k#*|}" > k.txt; git add k.txt
+  expect "clé ${k%%|*}… bloquée" 1 "$(run)"; git rm -qf k.txt
+done
+printf 'task-management-and-risk-free-scikit-learn AKIA\n' > k.txt; git add k.txt
+expect "texte ordinaire (task-…, AKIA seul) passe" 0 "$(run)"; git rm -qf k.txt
+
 printf '0%s 12 34 56 78\n' 6 > u.txt
 expect "fuite dans un fichier non suivi bloquée" 1 "$(run)"; rm -f u.txt
 

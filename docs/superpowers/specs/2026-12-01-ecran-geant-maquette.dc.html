@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Écran géant — Dark Brain</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C11}
+a{color:#B9B0FF}a:hover{color:#DAD5FF}
+</style>
+</helmet>
+<main style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 40px 64px; display: flex; flex-direction: column; gap: 16px; background: #0A0C11; color: #ECEEF4; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+
+<header style="display: flex; justify-content: space-between; align-items: center; height: 32px">
+<div style="display: flex; align-items: baseline; gap: 16px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: 0.14em">DARK BRAIN</span>
+<span style="font-size: 18px; color: #9AA3B5">Nuit de l'Info 2026 · EPSI Lille</span>
+</div>
+<sc-if value="{{figee}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 16px; border-radius: 999px; background: #3A2A0C; color: #FFC870; font-size: 18px; font-weight: 600">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #F5A524"></span>
+<span>Données figées depuis 01:12, le réseau ne répond plus</span>
+</div>
+</sc-if>
+<sc-if value="{{fresh}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 18px; color: #9AA3B5">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #2DD4BF"></span>
+<span>maj il y a 8 s</span>
+</div>
+</sc-if>
+</header>
+
+<section style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 20px; font-weight: 600; letter-spacing: 0.16em; color: #9AA3B5">TEMPS RESTANT</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 132px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">06:41:12</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; width: 620px">
+<span style="font-size: 20px; font-weight: 600; letter-spacing: 0.16em; color: #9AA3B5">AVANCEMENT DU PROJET</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 132px; line-height: 1">46 %</span>
+<div style="width: 100%; height: 12px; border-radius: 6px; background: #1E2330; overflow: hidden">
+<div style="width: 46%; height: 100%; background: {{accent}}"></div>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 22px; font-weight: 600; color: #FFC870">Prochain jalon : 3h, gel des fonctions · dans 01:40:12</span>
+<span style="font-size: 18px; color: #9AA3B5">jeu. 16h39 → ven. 8h01 · écoulé 08:40:48</span>
+</div>
+<div style="position: relative; height: 62px">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 14px; border-radius: 7px; background: #1E2330; overflow: hidden">
+<div style="width: 56.5%; height: 100%; background: #3A4152"></div>
+</div>
+<sc-for list="{{jalons}}" as="j" hint-placeholder-count="7">
+<div style="position: absolute; left: {{j.pos}}%; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 2px; height: 14px; background: {{j.tick}}"></div>
+<span style="font-size: 16px; font-weight: 700; color: {{j.color}}; white-space: nowrap">{{j.h}}</span>
+<span style="font-size: 14px; color: {{j.color}}; white-space: nowrap">{{j.what}}</span>
+</div>
+</sc-for>
+<div style="position: absolute; left: 56.5%; top: -6px; width: 4px; height: 26px; margin-left: -2px; border-radius: 2px; background: #ECEEF4"></div>
+</div>
+</section>
+
+<section style="display: flex; align-items: center; gap: 14px; height: 52px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; background: #1C1608; border: 1px solid #4A3510">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19L12 3z"></path><path d="M12 10v4"></path><path d="M12 17.5v.01"></path></svg>
+<sc-for list="{{alertes}}" as="a" hint-placeholder-count="3">
+<span style="padding: 6px 14px; border-radius: 8px; background: #3A2A0C; color: #FFD18A; font-size: 19px; font-weight: 600; white-space: nowrap">{{a.text}}</span>
+</sc-for>
+</section>
+
+<section style="flex: 1; min-height: 0; display: grid; grid-template-columns: 1000px minmax(0, 1fr); gap: 20px">
+
+<div style="background: #11141B; border: 1px solid #1E2330; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; letter-spacing: 0.12em">CERVEAUX</h2>
+<span style="font-size: 16px; color: #9AA3B5">rempli = avancement des tâches du cerveau</span>
+</div>
+<div style="position: relative; width: 952px; height: 470px">
+<svg aria-hidden="true" width="952" height="470" viewBox="0 0 952 470" style="position: absolute; left: 0; top: 0" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#3A4152" stroke-width="2">
+<path d="M476 135V200M68 200H884"></path>
+<path d="M68 200V264M204 200V264M340 200V264M476 200V264M612 200V264M748 200V264M884 200V264"></path>
+</g>
+<g stroke="#8A93A6" stroke-width="2.5">
+<path d="M132 313l7 7-7 7M268 313l7 7-7 7M540 313l7 7-7 7M676 313l7 7-7 7M812 313l7 7-7 7"></path>
+<path d="M404 320h8"></path>
+</g>
+</svg>
+<sc-for list="{{cerveaux}}" as="n" hint-placeholder-count="8">
+<div style="position: absolute; left: {{n.left}}px; top: {{n.top}}px; width: {{n.d}}px; height: {{n.d}}px; box-sizing: border-box; border-radius: 50%; border: 3px solid {{n.ring}}; background: #161A24; overflow: hidden">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: {{n.pct}}%; background: {{accent}}"></div>
+<div style="position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<span style="font-size: 14px; font-weight: 600; color: #DDE1EA">{{n.id}}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: {{n.fs}}px; font-weight: 700; color: #FFFFFF; white-space: nowrap">{{n.pct}} %</span>
+</div>
+</div>
+<div style="position: absolute; left: {{n.lx}}px; top: {{n.ly}}px; width: {{n.lw}}px; display: flex; flex-direction: column; align-items: {{n.align}}; gap: 2px">
+<span style="font-size: 19px; font-weight: 700; letter-spacing: 0.06em">{{n.name}}</span>
+<span style="font-size: 15px; color: #9AA3B5; white-space: nowrap">resp. {{n.resp}}</span>
+<span style="font-size: 15px; font-weight: 600; color: {{n.actifsColor}}; white-space: nowrap">{{n.actifs}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="position: relative; background: #11141B; border: 1px solid #1E2330; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; letter-spacing: 0.12em">TO-DO</h2>
+<span style="font-size: 16px; color: #9AA3B5">11 finies · 9 en cours · 2 libres · défile seule</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{taches}}" as="t" hint-placeholder-count="5">
+<article style="display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid #1E2330">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #8A93A6; width: 48px">{{t.num}}</span>
+<span style="flex: 1; min-width: 0; font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.title}}</span>
+<span style="font-size: 17px; color: #C9CFDB; white-space: nowrap">{{t.who}}</span>
+<div style="width: 80px; height: 8px; border-radius: 4px; background: #1E2330; overflow: hidden">
+<div style="width: {{t.pct}}%; height: 100%; background: {{accent}}"></div>
+</div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; width: 64px; text-align: right">{{t.pct}} %</span>
+</div>
+<sc-for list="{{t.steps}}" as="s" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; padding-left: 60px; font-size: 17px; color: #9AA3B5">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6B7385" stroke-width="1.5"><rect x="1.5" y="1.5" width="13" height="13" rx="3"></rect></svg>
+<span>{{s.text}}</span>
+</div>
+</sc-for>
+</article>
+</sc-for>
+<span style="font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: #FFC870">LIBRES</span>
+<sc-for list="{{libres}}" as="l" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #8A93A6; width: 48px">{{l.num}}</span>
+<span style="flex: 1; font-size: 22px; font-weight: 600">{{l.title}}</span>
+<span style="padding: 4px 12px; border-radius: 8px; background: #3A2A0C; color: #FFD18A; font-size: 16px; font-weight: 600">libre · {{l.pole}}</span>
+</div>
+</sc-for>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: linear-gradient(to bottom, rgba(17, 20, 27, 0), #11141B)"></div>
+</div>
+
+</section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5B4BD6","options":["#5B4BD6","#2563EB","#7C3AED","#BE185D"]},"figee":{"editor":"boolean","default":false},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#5B4BD6';
+    const figee = this.props.figee ?? false;
+    const AMBER = '#F5A524';
+    const TEAL = '#2DD4BF';
+
+    // Avancement de la nuit : maintenant = 56,5 % entre 16h39 et 8h01.
+    const now = 56.5;
+    const jalons = [
+      ['17h15', 'tâches', 3.9], ['18h', 'maquette', 8.8], ['20h', 'en ligne', 21.8],
+      ['23h', 'appli min.', 41.3], ['3h', 'gel fonctions', 67.4], ['7h', 'gate', 93.4], ['7h45', 'gel final', 98.3],
+    ];
+    const nextPos = jalons.find((j) => j[2] > now)[2];
+    const jalonsVals = jalons.map(([h, what, pos]) => {
+      const next = pos === nextPos;
+      const past = pos < now;
+      return {
+        h, what, pos,
+        color: next ? '#FFC870' : (past ? '#8A93A6' : '#C9CFDB'),
+        tick: next ? AMBER : (past ? '#4A5266' : '#6B7385'),
+      };
+    });
+
+    const raw = [
+      { id: '00', name: 'MÈRE', cx: 476, cy: 70, d: 130, pct: 46, resp: 'Raji', actifs: 'pilote les 7', mere: true },
+      { id: '01', name: 'SUJET', cx: 68, cy: 320, pct: 100, resp: 'Inès', actifs: 'fini', done: true },
+      { id: '02', name: 'DESIGN', cx: 204, cy: 320, pct: 100, resp: 'Chloé', actifs: 'fini', done: true },
+      { id: '03', name: 'FRONT', cx: 340, cy: 320, pct: 48, resp: 'Léa', actifs: 'Léa, Chloé' },
+      { id: '04', name: 'BACK', cx: 476, cy: 320, pct: 55, resp: 'Tom', actifs: 'Tom, Inès' },
+      { id: '05', name: 'INFRA', cx: 612, cy: 320, pct: 80, resp: 'Sam', actifs: 'Sam' },
+      { id: '06', name: 'DÉFIS', cx: 748, cy: 320, pct: 20, resp: 'Malik', actifs: 'Malik' },
+      { id: '07', name: 'PITCH', cx: 884, cy: 320, pct: 10, resp: 'Yanis', actifs: 'personne dessus', warn: true },
+    ];
+    const cerveaux = raw.map((n) => {
+      const d = n.d || 112;
+      const r = d / 2;
+      return {
+        ...n, d,
+        left: n.cx - r, top: n.cy - r,
+        fs: n.mere ? 34 : 28,
+        ring: n.done ? TEAL : (n.warn ? AMBER : (n.mere ? '#8A93A6' : '#3A4152')),
+        actifsColor: n.done ? TEAL : (n.warn ? '#FFC870' : '#C9CFDB'),
+        lx: n.mere ? n.cx + r + 18 : n.cx - 68,
+        ly: n.mere ? n.cy - 36 : n.cy + r + 10,
+        lw: n.mere ? 220 : 136,
+        align: n.mere ? 'flex-start' : 'center',
+      };
+    });
+
+    const step = (text) => ({ text });
+    const taches = [
+      { num: '#7', title: "Écran d'accueil", who: 'Léa', pct: 60, steps: [step("Brancher la liste sur l'API"), step('État vide'), step('Livrer : /sync livrer')] },
+      { num: '#9', title: 'Formulaire de participation', who: 'Chloé', pct: 25, steps: [step('Champs et validation'), step("Message d'erreur")] },
+      { num: '#11', title: 'Route POST /api/participations', who: 'Tom', pct: 70, steps: [step('Test du cas doublon')] },
+      { num: '#12', title: 'Modèle des scores', who: 'Inès', pct: 40, steps: [step('Calcul du classement'), step('Livrer : /sync livrer')] },
+      { num: '#14', title: "Variables d'environnement en prod", who: 'Sam', pct: 80, steps: [step('Livrer : /sync livrer')] },
+    ];
+    const libres = [
+      { num: '#18', title: 'Page « À propos »', pole: 'FRONT' },
+      { num: '#21', title: 'Script de la démo', pole: 'PITCH' },
+    ];
+    const alertes = [
+      { text: '2 tâches libres : #18, #21' },
+      { text: 'Yanis : aucune tâche en cours' },
+      { text: 'branche malik : 12 commits de retard sur main' },
+    ];
+
+    return { accent, figee, fresh: !figee, jalons: jalonsVals, cerveaux, taches, libres, alertes };
+  }
+}
+</script>
+</body>
+</html>

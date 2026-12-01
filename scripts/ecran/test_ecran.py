@@ -1,11 +1,18 @@
 """Tests de l'écran géant : python3 -m unittest scripts/ecran/test_ecran.py"""
+import json
 import os
 import sys
+import tempfile
+import threading
 import unittest
+import urllib.error
+import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
 import calcul  # noqa: E402
+import serveur  # noqa: E402
 
 UTC1 = timezone(timedelta(hours=1))
 T = datetime(2026, 12, 4, 1, 0, tzinfo=UTC1)
@@ -180,6 +187,61 @@ class TestAlertes(unittest.TestCase):
 
     def test_construire_contient_les_alertes(self):
         self.assertIn("cerveau 00 MÈRE sans responsable", calcul.construire(src(), T)["alertes"])
+
+
+class TestServeur(unittest.TestCase):
+    def test_branches_distantes(self):
+        sortie = "origin\norigin/HEAD\norigin/main\norigin/lea\norigin/lea/fix\n"
+        self.assertEqual(serveur.branches_distantes(sortie), ["main", "lea", "lea/fix"])
+
+    def test_cache_initial(self):
+        c = serveur.cache_initial(T)
+        self.assertIsNone(c["maj"])
+        self.assertIsNone(c["global"])
+        self.assertEqual(len(c["cerveaux"]), 8)
+
+    def test_rafraichir_succes(self):
+        cache = {}
+        serveur.rafraichir(cache, src, T)
+        self.assertEqual((cache["maj"], cache["erreur"]), ("2026-12-04T01:00:00+01:00", None))
+
+    def test_rafraichir_echec_garde_les_donnees(self):
+        cache = {"global": 40, "maj": "X", "erreur": None}
+
+        def panne():
+            raise RuntimeError("hors ligne")
+
+        serveur.rafraichir(cache, panne, T)
+        self.assertEqual(cache, {"global": 40, "maj": "X", "erreur": "hors ligne"})
+
+    def test_serveur_sert_json_et_page(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False) as f:
+            f.write("<p>ok</p>")
+        srv = serveur.creer_serveur(0, {"global": 7}, f.name)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        try:
+            self.assertEqual(srv.server_address[0], "127.0.0.1")
+            with urllib.request.urlopen(base + "/data.json") as r:
+                self.assertEqual(json.load(r), {"global": 7})
+            with urllib.request.urlopen(base + "/?horloge=x") as r:
+                self.assertEqual(r.status, 200)
+                self.assertIn("ok", r.read().decode())
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(base + "/x")
+            self.assertEqual(e.exception.code, 404)
+            e.exception.close()
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            os.unlink(f.name)
+
+    def test_demo_json_valide(self):
+        with open(os.path.join(ICI, "demo.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        self.assertEqual((len(d["taches"]), len(d["cerveaux"])), (12, 8))
+        for cle in ("global", "compte", "alertes"):
+            self.assertIn(cle, d)
 
 
 if __name__ == "__main__":

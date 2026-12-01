@@ -1,0 +1,161 @@
+"""Calculs purs de l'écran géant : profils, plans, avancement. Aucun appel à gh ni à git ici."""
+from __future__ import annotations
+
+import re
+from datetime import date, datetime
+from typing import Optional
+
+CERVEAUX = [
+    ("00", "MÈRE", "00_CERVEAU_MERE"), ("01", "SUJET", "01_CERVEAU_SUJET"),
+    ("02", "DESIGN", "02_CERVEAU_DESIGN"), ("03", "FRONT", "03_CERVEAU_FRONT"),
+    ("04", "BACK", "04_CERVEAU_BACK"), ("05", "INFRA", "05_CERVEAU_INFRA"),
+    ("06", "DÉFIS", "06_CERVEAU_DEFIS"), ("07", "PITCH", "07_CERVEAU_PITCH"),
+]
+POLES = {"pole:sujet": "01", "pole:design": "02", "pole:front": "03",
+         "pole:back": "04", "pole:infra": "05", "pole:pitch": "07"}
+
+ETAPE = re.compile(r"^\s*- \[( |x|X)\] (.*)$")
+CLOTURE = re.compile(r"^\s*(```|~~~)")
+
+
+def lire_profil(texte: str) -> dict:
+    champs: dict = {}
+    for ligne in texte.splitlines():
+        m = re.match(r"^(prenom|github|cerveau):\s*(.*?)\s*$", ligne)
+        if m and m.group(1) not in champs:
+            champs[m.group(1)] = m.group(2) or None
+    return {k: champs.get(k) for k in ("prenom", "github", "cerveau")}
+
+
+def etapes(texte: str) -> tuple[int, int, list[str]]:
+    cochees, total, restantes, dans_code = 0, 0, [], False
+    for ligne in texte.splitlines():
+        if CLOTURE.match(ligne):
+            dans_code = not dans_code
+            continue
+        m = None if dans_code else ETAPE.match(ligne)
+        if m:
+            total += 1
+            if m.group(1) == " ":
+                restantes.append(m.group(2).strip())
+            else:
+                cochees += 1
+    return cochees, total, restantes
+
+
+def issue_du_plan(texte: str) -> Optional[int]:
+    for ligne in texte.splitlines()[:20]:
+        m = re.search(r"Issue:\**\s*#(\d+)", ligne)
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def date_du_plan(chemin: str) -> Optional[date]:
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", chemin.rsplit("/", 1)[-1])
+    try:
+        return date(*map(int, m.groups())) if m else None
+    except ValueError:
+        return None
+
+
+def fusionner_plans(plans: list[tuple[str, str]]) -> dict[str, str]:
+    """Même plan sur plusieurs branches : les cases ne font que se cocher, la plus cochée est la plus fraîche."""
+    garde: dict[str, str] = {}
+    for chemin, texte in plans:
+        if chemin not in garde or etapes(texte)[0] > etapes(garde[chemin])[0]:
+            garde[chemin] = texte
+    return garde
+
+
+def _labels(issue: dict) -> list[str]:
+    return [l["name"] for l in issue.get("labels", [])]
+
+
+def cerveaux_de(issue: dict) -> list[str]:
+    ids = {POLES[l] for l in _labels(issue) if l in POLES}
+    if any(l.startswith("defi:") for l in _labels(issue)):
+        ids.add("06")
+    return sorted(ids)
+
+
+def est_tache(issue: dict) -> bool:
+    if not cerveaux_de(issue) or "plus tard" in issue.get("title", "").lower():
+        return False
+    return not (issue.get("state") == "CLOSED" and issue.get("stateReason") == "NOT_PLANNED")
+
+
+def _arrondi(x: float) -> int:
+    return int(x + 0.5)
+
+
+def _moyenne(taches: list[dict]) -> Optional[int]:
+    return _arrondi(sum(t["pct"] for t in taches) / len(taches)) if taches else None
+
+
+def _taches(sources: dict) -> list[dict]:
+    prenom = {p["github"]: p.get("prenom") or p["github"] for p in sources.get("membres", []) if p.get("github")}
+    plans = fusionner_plans(sources.get("plans", []))
+    par_issue: dict[int, list[str]] = {}
+    for chemin in sorted(plans):
+        n = issue_du_plan(plans[chemin])
+        if n is not None:
+            par_issue.setdefault(n, []).append(plans[chemin])
+    taches = []
+    for i in sources.get("issues", []):
+        if not est_tache(i):
+            continue
+        ferme = i.get("state") == "CLOSED"
+        cochees, total, restantes = 0, 0, []
+        for texte in par_issue.get(i["number"], []):
+            c, t, r = etapes(texte)
+            cochees, total, restantes = cochees + c, total + t, restantes + r
+        taches.append({
+            "num": i["number"], "titre": i.get("title", ""), "ferme": ferme, "etapes": restantes[:3],
+            "qui": [prenom.get(a["login"], a["login"]) for a in i.get("assignees", [])],
+            "cerveaux": cerveaux_de(i), "createdAt": i.get("createdAt", ""), "labels": _labels(i),
+            "pct": 100.0 if ferme else (100.0 * cochees / total if total else 0.0),
+        })
+    return taches
+
+
+def construire(sources: dict, maintenant: datetime) -> dict:
+    taches = _taches(sources)
+    resp: dict = {}
+    for p in sources.get("membres", []):
+        resp.setdefault(p.get("cerveau"), p.get("prenom") or p.get("github"))
+    cerveaux = []
+    for id_, nom, dossier in CERVEAUX:
+        siennes = taches if id_ == "00" else [t for t in taches if id_ in t["cerveaux"]]
+        ouvertes = [t for t in siennes if not t["ferme"]]
+        actifs: list[str] = []
+        if id_ != "00":
+            for q in (q for t in ouvertes for q in t["qui"]):
+                if q not in actifs:
+                    actifs.append(q)
+        if not siennes:
+            etat = "vide"
+        elif id_ == "00":
+            etat = "actif"
+        elif not ouvertes:
+            etat = "fini"
+        else:
+            etat = "actif" if actifs else "personne"
+        cerveaux.append({"id": id_, "nom": nom, "pct": _moyenne(siennes), "resp": resp.get(dossier),
+                         "etat": etat, "actifs": actifs})
+
+    ouvertes = [t for t in taches if not t["ferme"]]
+
+    def cle(t):
+        return (t["cerveaux"][0], t["num"])
+
+    liste = sorted((t for t in ouvertes if t["qui"]), key=cle) + sorted((t for t in ouvertes if not t["qui"]), key=cle)
+    return {
+        "global": _moyenne(taches),
+        "compte": {"finies": len(taches) - len(ouvertes),
+                   "en_cours": sum(1 for t in ouvertes if t["qui"]),
+                   "libres": sum(1 for t in ouvertes if not t["qui"])},
+        "cerveaux": cerveaux,
+        "taches": [{"num": t["num"], "titre": t["titre"], "qui": t["qui"], "cerveau": t["cerveaux"][0],
+                    "pct": _arrondi(t["pct"]), "etapes": t["etapes"]} for t in liste],
+    }

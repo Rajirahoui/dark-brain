@@ -13,15 +13,16 @@
 | J-7 | vérifier qu'on peut faire une maquette Claude Design avec son compte | [DESIGN](02_CERVEAU_DESIGN/00_Cerveau_DESIGN.md) |
 | dès publication | lire les défis 2026, pré-sélection notée | [DÉFIS](06_CERVEAU_DEFIS/00_Cerveau_DEFIS.md) |
 | J-2 | choisir la stack avec `00_CERVEAU_MERE/04_Choix_de_stack.md` (la plus connue de l'équipe ; le sujet peut la faire changer), créer un projet vide et le déployer une fois | Raji + FRONT + BACK + INFRA |
-| J-0 | arriver au campus (2 rue Alphonse Colas, Lille) avant 16h39 : PC chargé, chargeur, `git pull` fait, Claude Code connecté | les 8 |
+| J-0 | arriver au campus (2 rue Alphonse Colas, Lille) avant 16h39 : PC chargé, chargeur, `git pull` fait, Claude Code connecté ; Raji : `/setup` fait, `bash scripts/test-plan-push.sh` vert | les 8 |
 
 ## Pendant la nuit
 
 | Heure | Jalon | Cerveaux | Commandes |
 |---|---|---|---|
+| **16h30** | écran géant allumé | Raji | `caffeinate -d python3 scripts/ecran/serveur.py` |
 | **16h39** | sujet dévoilé | tous écoutent, [SUJET](01_CERVEAU_SUJET/00_Cerveau_SUJET.md) note | — |
 | 16h45-17h15 | cadrage, choix des défis, tâches | SUJET + Raji + DÉFIS | `/grill-me`, `domain-modeling`, `/sujet` |
-| **17h15** | chacun a une tâche | tous | `/tache` *mes tâches* |
+| **17h15** | chacun a une tâche | tous | `/tache` *mes tâches* puis *commencer* |
 | 17h15-18h | maquette · squelette d'appli · contrat d'API · page vide en ligne | DESIGN · FRONT · BACK · INFRA | `/maquette`, `codebase-design`, `wizard` |
 | **18h** | maquette validée | DESIGN + SUJET + FRONT | `/tache` *finir* |
 | 18h-20h | premiers écrans, premières routes | FRONT, BACK | `prototype`, `tdd`, `/sync` |

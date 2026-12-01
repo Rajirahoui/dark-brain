@@ -1,9 +1,21 @@
 """Calculs purs de l'écran géant : profils, plans, avancement. Aucun appel à gh ni à git ici."""
 from __future__ import annotations
 
+import os
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
+
+PARIS = timezone(timedelta(hours=1))  # décembre : pas d'heure d'été
+
+
+def _h(jour: int, heure: int, minute: int = 0) -> datetime:
+    return datetime(2026, 12, jour, heure, minute, tzinfo=PARIS)
+
+
+DEBUT, FIN = _h(3, 16, 39), _h(4, 8, 1)
+JALON_TACHES, JALON_MAQUETTE, JALON_EN_LIGNE = _h(3, 17, 15), _h(3, 18), _h(3, 20)
+GEL, GEL_FINAL = _h(4, 3), _h(4, 7, 45)
 
 CERVEAUX = [
     ("00", "MÈRE", "00_CERVEAU_MERE"), ("01", "SUJET", "01_CERVEAU_SUJET"),
@@ -119,6 +131,70 @@ def _taches(sources: dict) -> list[dict]:
     return taches
 
 
+def _quand(iso: Optional[str]) -> Optional[datetime]:
+    return datetime.fromisoformat(iso.replace("Z", "+00:00")) if iso else None
+
+
+def _pluriel(n: int, mot: str) -> str:
+    return f"{n} {mot}{'s' if n > 1 else ''}"
+
+
+def alertes(sources: dict, maintenant: datetime) -> list[str]:
+    """Les alertes de /point, dans l'ordre de la spec (§ 6.6)."""
+    out: list[str] = []
+    taches = _taches(sources)
+    ouvertes = [t for t in taches if not t["ferme"]]
+    membres = sources.get("membres", [])
+    nom = lambda p: p.get("prenom") or p.get("github")  # noqa: E731
+
+    if maintenant >= JALON_TACHES:
+        libres = sorted(t["num"] for t in ouvertes if not t["qui"])
+        if libres:
+            out.append(f"{_pluriel(len(libres), 'tâche')} {'libres' if len(libres) > 1 else 'libre'} : "
+                       + ", ".join(f"#{n}" for n in libres))
+        occupes = {q for t in ouvertes for q in t["qui"]}
+        out += [f"{nom(p)} : aucune tâche en cours" for p in membres if nom(p) not in occupes]
+
+    for id_, nom_cerveau, dossier in CERVEAUX:
+        qui = [nom(p) for p in membres if p.get("cerveau") == dossier]
+        if not qui:
+            out.append(f"cerveau {id_} {nom_cerveau} sans responsable")
+        elif len(qui) > 1:
+            out.append(f"cerveau {id_} {nom_cerveau} revendiqué par " + " et ".join(qui))
+
+    out += [f"branche {b} : {n} commits de retard sur main"
+            for b, n in sorted(sources.get("retards", {}).items()) if n > 10]
+
+    def ouverte(pole: str, mot: str) -> bool:
+        return any(pole in t["labels"] and mot in t["titre"].lower() for t in ouvertes)
+
+    if maintenant >= JALON_MAQUETTE and ouverte("pole:design", "maquette"):
+        out.append("Maquette pas finie (jalon 18h)")
+    if maintenant >= JALON_EN_LIGNE and ouverte("pole:infra", "mise en ligne"):
+        out.append("Mise en ligne pas finie (jalon 20h)")
+
+    for t in sorted(taches, key=lambda t: t["num"]):
+        cree = _quand(t["createdAt"])
+        if cree and cree >= GEL:
+            out.append(f"#{t['num']} créée après le gel de 3h")
+
+    prs = sorted(sources.get("prs", []), key=lambda p: p["number"])
+    if FIN - timedelta(hours=2) <= maintenant < FIN:
+        n = sum(1 for p in prs if p.get("state") == "OPEN")
+        if n:
+            out.append(f"{n} PR {'ouvertes' if n > 1 else 'ouverte'} à moins de 2 h de la fin")
+    for p in prs:
+        fusion = _quand(p.get("mergedAt"))
+        if fusion and fusion >= GEL_FINAL:
+            out.append(f"PR #{p['number']} fusionnée après le gel de 7h45")
+
+    for chemin, texte in sorted(fusionner_plans(sources.get("plans", [])).items()):
+        d = date_du_plan(chemin)
+        if issue_du_plan(texte) is None and (d is None or d >= DEBUT.date()):
+            out.append(f"plan sans « Issue: » : {os.path.basename(chemin)}")
+    return out
+
+
 def construire(sources: dict, maintenant: datetime) -> dict:
     taches = _taches(sources)
     resp: dict = {}
@@ -158,4 +234,5 @@ def construire(sources: dict, maintenant: datetime) -> dict:
         "cerveaux": cerveaux,
         "taches": [{"num": t["num"], "titre": t["titre"], "qui": t["qui"], "cerveau": t["cerveaux"][0],
                     "pct": _arrondi(t["pct"]), "etapes": t["etapes"]} for t in liste],
+        "alertes": alertes(sources, maintenant),
     }

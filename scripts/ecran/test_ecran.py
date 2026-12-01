@@ -110,5 +110,77 @@ class TestCalcul(unittest.TestCase):
         self.assertEqual(d["taches"], [])
 
 
+def h(jour, heure, minute=0):
+    return datetime(2026, 12, jour, heure, minute, tzinfo=UTC1)
+
+
+class TestAlertes(unittest.TestCase):
+    def test_taches_libres(self):
+        deux = calcul.alertes(src([iss(21, ["pole:front"]), iss(18, ["pole:pitch"])]), T)
+        self.assertIn("2 tâches libres : #18, #21", deux)
+        self.assertIn("1 tâche libre : #18", calcul.alertes(src([iss(18, ["pole:pitch"])]), T))
+
+    def test_membre_sans_tache(self):
+        membres = [profil("Yanis", "yan7", "07_CERVEAU_PITCH"), profil("Léa", "lea99", "03_CERVEAU_FRONT")]
+        a = calcul.alertes(src([iss(3, ["pole:front"], who=["lea99"])], membres), T)
+        self.assertIn("Yanis : aucune tâche en cours", a)
+        self.assertNotIn("Léa : aucune tâche en cours", a)
+
+    def test_responsables(self):
+        membres = [profil("Léa", "lea99", "03_CERVEAU_FRONT"), profil("Tom", "tom7", "03_CERVEAU_FRONT")]
+        a = calcul.alertes(src(membres=membres), T)
+        self.assertIn("cerveau 03 FRONT revendiqué par Léa et Tom", a)
+        self.assertIn("cerveau 07 PITCH sans responsable", a)
+
+    def test_branche_en_retard(self):
+        a = calcul.alertes(src(retards={"malik": 12, "lea": 10}), T)
+        self.assertIn("branche malik : 12 commits de retard sur main", a)
+        self.assertFalse([x for x in a if x.startswith("branche lea")])
+
+    def test_maquette_apres_18h(self):
+        s = src([iss(2, ["pole:design"], title="Maquette des écrans clés (/maquette)")])
+        self.assertNotIn("Maquette pas finie (jalon 18h)", calcul.alertes(s, h(3, 17, 59)))
+        self.assertIn("Maquette pas finie (jalon 18h)", calcul.alertes(s, h(3, 18)))
+
+    def test_mise_en_ligne_apres_20h(self):
+        s = src([iss(1, ["pole:infra"], title="Mise en ligne : déployer une page vide depuis main")])
+        self.assertNotIn("Mise en ligne pas finie (jalon 20h)", calcul.alertes(s, h(3, 19, 59)))
+        self.assertIn("Mise en ligne pas finie (jalon 20h)", calcul.alertes(s, h(3, 20)))
+
+    def test_tache_apres_gel(self):
+        s = src([iss(24, ["pole:front"], created="2026-12-04T02:10:00Z"),
+                 iss(23, ["pole:front"], created="2026-12-04T01:50:00Z")])
+        a = calcul.alertes(s, h(4, 4))
+        self.assertIn("#24 créée après le gel de 3h", a)
+        self.assertNotIn("#23 créée après le gel de 3h", a)
+
+    def test_pr_ouvertes_fin(self):
+        une = src(prs=[{"number": 30, "state": "OPEN", "mergedAt": None}])
+        trois = src(prs=[{"number": n, "state": "OPEN", "mergedAt": None} for n in (30, 31, 32)])
+        self.assertNotIn("1 PR ouverte à moins de 2 h de la fin", calcul.alertes(une, h(4, 5, 59)))
+        self.assertIn("1 PR ouverte à moins de 2 h de la fin", calcul.alertes(une, h(4, 6, 30)))
+        self.assertIn("3 PR ouvertes à moins de 2 h de la fin", calcul.alertes(trois, h(4, 6, 30)))
+
+    def test_fusion_apres_gel_final(self):
+        apres = src(prs=[{"number": 30, "state": "MERGED", "mergedAt": "2026-12-04T06:50:00Z"}])
+        avant = src(prs=[{"number": 30, "state": "MERGED", "mergedAt": "2026-12-04T06:40:00Z"}])
+        self.assertIn("PR #30 fusionnée après le gel de 7h45", calcul.alertes(apres, h(4, 8)))
+        self.assertNotIn("PR #30 fusionnée après le gel de 7h45", calcul.alertes(avant, h(4, 8)))
+
+    def test_plan_sans_issue(self):
+        vieux = src(plans=[("docs/superpowers/plans/2026-11-24-x.md", "- [ ] a")])
+        neuf = src(plans=[("docs/superpowers/plans/2026-12-03-x.md", "- [ ] a")])
+        self.assertFalse([x for x in calcul.alertes(vieux, T) if x.startswith("plan sans")])
+        self.assertIn("plan sans « Issue: » : 2026-12-03-x.md", calcul.alertes(neuf, T))
+
+    def test_rien_avant_17h15(self):
+        s = src([iss(18, ["pole:front"])], [profil("Yanis", "yan7", "07_CERVEAU_PITCH")])
+        a = calcul.alertes(s, h(3, 17))
+        self.assertFalse([x for x in a if x.startswith("1 tâche libre") or x.startswith("Yanis :")])
+
+    def test_construire_contient_les_alertes(self):
+        self.assertIn("cerveau 00 MÈRE sans responsable", calcul.construire(src(), T)["alertes"])
+
+
 if __name__ == "__main__":
     unittest.main()

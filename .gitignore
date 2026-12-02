@@ -1,3 +1,7 @@
 .DS_Store
 .claude/settings.local.json
 .superpowers/
+__pycache__/
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+scripts/ecran/voix/

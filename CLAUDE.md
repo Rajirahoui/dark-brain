@@ -37,9 +37,11 @@ SUJET  DESIGN  FRONT  BACK  INFRA   DÉFIS   PITCH
 2. **Les tâches vivent dans GitHub Issues** (`/tache`), jamais dans un fichier.
 3. **Merge, jamais rebase. Jamais de force-push.**
 4. **Chacun fusionne sa propre PR** vers `main`, après `/sync` sans conflit. `main` est protégée : on y entre par PR. Gel à 7h45.
-5. **Repo public.** Aucun téléphone, e-mail, adresse perso, secret (clé d'API) ni extrait du corpus `rag/` dans un fichier, une issue, une PR ou un commentaire. `bash scripts/check.sh` bloque téléphones, e-mails et liens cassés ; le hook `.githooks/pre-push` (activé par `/setup`) le relance à chaque push. Il ne voit ni les clés d'API ni les extraits du corpus : ça, c'est chacun.
+5. **Repo public.** Aucun téléphone, e-mail, adresse perso, secret (clé d'API) ni extrait du corpus `rag/` dans un fichier, une issue, une PR ou un commentaire. `bash scripts/check.sh` bloque téléphones, e-mails, clés d'API courantes et liens cassés ; le hook `.githooks/pre-push` (activé par `/setup`) le relance à chaque push. Il ne voit ni les clés exotiques ni les extraits du corpus : ça, c'est chacun.
 6. **Le code de l'appli va dans `app/`**, découpé en dossiers par `/sujet` ; une tâche touche des fichiers qu'une seule personne modifie. Déploiement depuis `main`.
 7. **Le corpus `rag/`** est un sous-module privé, en lecture seule. Quand Raji l'enrichit, il remonte le pointeur `rag` par PR ; `/sync` le récupère.
+8. **Avant de coder une tâche, elle a un plan** : `/tache` *commencer* écrit son mini-plan (`Issue: #<n>` + étapes). Un plan superpowers réécrit ce même fichier.
+9. **Étape de plan finie = case cochée `- [x]`** dans le fichier, tout de suite. Le hook la pousse : c'est ce que lit l'écran géant.
 
 ## 🧰 Skills
 
@@ -50,7 +52,7 @@ SUJET  DESIGN  FRONT  BACK  INFRA   DÉFIS   PITCH
 | `/setup` | une fois après le clone : profil, cerveau, accès, branche, corpus |
 | `/sujet` | 16h39 : sujet + défis → tâches assignées, fiches défis |
 | `/maquette` | 17h15 : maquette des écrans clés dans Claude Design |
-| `/tache` | créer, prendre, finir une tâche |
+| `/tache` | créer, prendre, commencer (mini-plan), finir une tâche |
 | `/point` | état de l'équipe et temps restant |
 | `/sync` | récupérer `main`, pousser, livrer par PR |
 | `/savoir` | question sur les règles ou le corpus (réponse dans le terminal) |

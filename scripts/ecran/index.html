@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran géant — Dark Brain</title>
+<!-- shortcut: hors ligne au premier chargement → polices système, sans effet sur la lecture -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #F5F5F7; overflow: hidden; }
+#scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; padding: 40px 64px;
+  display: flex; flex-direction: column; gap: 16px; color: #1D1D1F; background: #F5F5F7; font-family: Inter, system-ui, sans-serif; overflow: hidden; }
+.titre { font-family: Inter, system-ui, sans-serif; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.etiquette { font-size: 20px; font-weight: 600; letter-spacing: .02em; color: #6E6E73; }
+.vert { color: #248A3D !important; } .orange { color: #A04500 !important; } .gris { color: #86868B !important; }
+.carte { background: #FFFFFF; border-radius: 28px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.06); }
+
+header { display: flex; justify-content: space-between; align-items: center; height: 32px; flex: none; }
+.marque { display: flex; align-items: baseline; gap: 16px; }
+.marque b { font-size: 24px; letter-spacing: -.01em; }
+.marque span { font-size: 18px; color: #6E6E73; }
+#fraicheur { display: flex; align-items: center; gap: 10px; font-size: 18px; color: #6E6E73; padding: 6px 16px; border-radius: 999px; }
+#fraicheur::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #34C759; }
+#fraicheur.figee { background: #FFF4E5; color: #A04500; font-weight: 600; }
+#fraicheur.figee::before { background: #FF9F0A; }
+.droite { display: flex; align-items: center; gap: 12px; }
+#son-etat { padding: 6px 16px; border-radius: 999px; background: #E8E8ED; color: #424245; font-size: 18px; font-weight: 600; }
+
+#activer { padding: 8px 20px; border: 0; border-radius: 999px; background: #0071E3; color: #FFFFFF;
+  font: 700 18px Inter, system-ui, sans-serif; cursor: pointer; }
+#activer:focus-visible { outline: 4px solid #1D1D1F; outline-offset: 4px; }
+#annonce { position: absolute; left: 64px; right: 64px; bottom: 40px; z-index: 4; padding: 22px 32px; border-radius: 24px;
+  background: #FFFFFF; border: 3px solid #0071E3; color: #1D1D1F; font-size: 40px; font-weight: 700;
+  box-shadow: 0 16px 48px rgba(0,0,0,.15); }
+#fete { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 120px;
+  text-align: center; font-size: 104px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+[hidden] { display: none !important; }
+
+.heros { display: flex; justify-content: space-between; align-items: flex-end; flex: none; }
+.bloc { display: flex; flex-direction: column; gap: 8px; }
+#chrono, #global { font-weight: 700; font-size: 132px; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+#chrono { font-family: Inter, system-ui, sans-serif; }
+.avancement { align-items: flex-end; width: 620px; }
+.barre { width: 100%; height: 12px; border-radius: 6px; background: #E8E8ED; overflow: hidden; }
+.barre > div { height: 100%; width: 0; background: #0071E3; }
+
+.frise-bloc { display: flex; flex-direction: column; gap: 12px; flex: none; }
+.frise-tete { display: flex; justify-content: space-between; align-items: baseline; }
+#prochain { font-size: 22px; font-weight: 600; color: #1D1D1F; }
+#ecoule { font-size: 18px; color: #6E6E73; }
+.frise { position: relative; height: 62px; }
+.frise-fond { position: absolute; left: 0; right: 0; top: 0; height: 14px; border-radius: 7px; background: #E8E8ED; overflow: hidden; }
+#frise-fait { height: 100%; width: 0; background: #C7C7CC; }
+#maintenant { position: absolute; top: -6px; width: 4px; height: 26px; margin-left: -2px; border-radius: 2px; background: #1D1D1F; }
+.jalon { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; color: #1D1D1F; }
+.jalon i { width: 2px; height: 14px; background: #86868B; }
+.jalon b { font-size: 16px; white-space: nowrap; }
+.jalon span { font-size: 14px; white-space: nowrap; }
+.jalon.passe { color: #86868B; } .jalon.passe i { background: #D2D2D7; }
+.jalon.prochain { color: #0071E3; } .jalon.prochain i { background: #0071E3; }
+
+#alertes { display: flex; align-items: center; gap: 14px; height: 52px; flex: none; padding: 0 18px; border-radius: 18px; overflow: hidden; }
+#alertes svg { flex: none; }
+#alertes.ras .icone-alerte, #alertes:not(.ras) .icone-ok { display: none; }
+.puce { padding: 6px 14px; border-radius: 999px; background: #FFF4E5; color: #A04500; font-size: 19px; font-weight: 600; white-space: nowrap; }
+.ras-texte { color: #248A3D; font-size: 19px; font-weight: 600; }
+
+.grille { flex: 1; min-height: 0; display: grid; grid-template-columns: 880px minmax(0, 1fr) 360px; gap: 20px; }
+.panneau { position: relative; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.panneau-tete { display: flex; justify-content: space-between; align-items: baseline; flex: none; }
+.panneau-tete h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.panneau-tete span { font-size: 16px; color: #6E6E73; }
+
+#graphe { position: relative; width: 832px; height: 440px; flex: none; }
+#graphe svg.liens { position: absolute; left: 0; top: 0; }
+.noeud { position: absolute; }
+.noeud svg { display: block; width: 100%; height: 100%; }
+.noeud .contenu { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.noeud .pct { font-weight: 700; letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
+.noeud .nom { font-weight: 600; color: #424245; white-space: nowrap; }
+
+#todo-liste { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
+.tache { flex: none; display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid #EDEDF0; }
+.ligne { display: flex; align-items: center; gap: 12px; }
+.ligne .n { font-size: 18px; color: #86868B; width: 48px; flex: none; }
+.ligne .t { flex: 1; min-width: 0; font-size: 21px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ligne .qui { font-size: 17px; color: #424245; white-space: nowrap; }
+.ligne .mini { width: 80px; height: 8px; flex: none; }
+.ligne .p { font-size: 18px; font-weight: 700; width: 64px; text-align: right; flex: none; }
+.etape { display: flex; align-items: center; gap: 10px; padding-left: 60px; font-size: 17px; color: #6E6E73; }
+.etape svg { flex: none; }
+.libres-titre { flex: none; font-size: 16px; font-weight: 700; letter-spacing: .04em; color: #A04500; margin-top: 4px; }
+.libre { flex: none; }
+.badge-libre { padding: 4px 12px; border-radius: 999px; background: #FFF4E5; color: #A04500; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.vide-todo { font-size: 20px; color: #86868B; }
+#fondu { position: absolute; left: 0; right: 0; bottom: 0; height: 96px; border-radius: 0 0 28px 28px; background: linear-gradient(to bottom, rgba(255,255,255,0), #FFFFFF); display: none; }
+
+#fil { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: hidden; }
+.fil-ligne { display: flex; flex-direction: column; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid #EDEDF0; }
+.fil-h { font-size: 15px; color: #86868B; }
+.fil-t { font-size: 18px; font-weight: 500; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <header>
+    <div class="marque"><b class="titre">Dark Brain</b><span>Nuit de l'Info 2026 · EPSI Lille</span></div>
+    <div class="droite">
+      <button id="activer" type="button">Activer le son</button>
+      <span id="son-etat" hidden></span>
+      <div id="fraicheur" class="figee">en attente de la première collecte</div>
+    </div>
+  </header>
+
+  <section class="heros">
+    <div class="bloc">
+      <span id="chrono-label" class="etiquette">Temps restant</span>
+      <span id="chrono" class="mono">--:--:--</span>
+    </div>
+    <div class="bloc avancement">
+      <span class="etiquette">Avancement du projet</span>
+      <span id="global" class="titre">—</span>
+      <div class="barre"><div id="global-barre"></div></div>
+    </div>
+  </section>
+
+  <section class="frise-bloc">
+    <div class="frise-tete"><span id="prochain"></span><span id="ecoule"></span></div>
+    <div class="frise" id="frise">
+      <div class="frise-fond"><div id="frise-fait"></div></div>
+      <div id="maintenant"></div>
+    </div>
+  </section>
+
+  <section id="alertes" class="ras carte">
+    <svg class="icone-alerte" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19L12 3z"></path><path d="M12 10v4"></path><path d="M12 17.5v.01"></path></svg>
+    <svg class="icone-ok" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+    <div id="alertes-liste" style="display: flex; gap: 14px; align-items: center; min-width: 0"></div>
+  </section>
+
+  <section class="grille">
+    <div class="panneau carte">
+      <div class="panneau-tete"><h2 class="titre">Cerveaux</h2><span>un tour en 45 s</span></div>
+      <div id="graphe">
+        <svg class="liens" aria-hidden="true" width="832" height="440" viewBox="0 0 832 440" fill="none">
+          <ellipse cx="416" cy="230" rx="350" ry="120" stroke="#E5E5EA" stroke-width="2"></ellipse>
+          <ellipse cx="416" cy="230" rx="250" ry="84" stroke="#F0F0F3" stroke-width="2"></ellipse>
+          <g id="rayons" stroke="#E5E5EA" stroke-linecap="round"></g>
+        </svg>
+        <div id="noeuds"></div>
+      </div>
+    </div>
+
+    <div class="panneau carte">
+      <div class="panneau-tete"><h2 class="titre">À faire</h2><span id="todo-compte"></span></div>
+      <div id="todo-liste"></div>
+      <div id="fondu" aria-hidden="true"></div>
+    </div>
+
+    <div class="panneau carte">
+      <div class="panneau-tete"><h2 class="titre">En direct</h2></div>
+      <div id="fil"></div>
+    </div>
+  </section>
+
+  <div id="annonce" role="status" aria-live="polite" hidden></div>
+  <div id="fete" role="status" aria-live="assertive" hidden></div>
+</div>
+
+<script src="/sons.js"></script>
+<script>
+'use strict';
+// La Nuit (heure de Paris) et ses jalons, repris du PLAYBOOK.
+const DEBUT = Date.parse('2026-12-03T16:39:00+01:00');
+const FIN = Date.parse('2026-12-04T08:01:00+01:00');
+const JALONS = [
+  ['17h15', 'tâches', 'chacun a une tâche', '2026-12-03T17:15:00+01:00'],
+  ['18h', 'maquette', 'maquette validée', '2026-12-03T18:00:00+01:00'],
+  ['20h', 'en ligne', 'appli en ligne', '2026-12-03T20:00:00+01:00'],
+  ['23h', 'appli min.', 'appli minimale', '2026-12-03T23:00:00+01:00'],
+  ['3h', 'gel fonctions', 'gel des fonctions', '2026-12-04T03:00:00+01:00'],
+  ['7h', 'gate', 'gate livraison', '2026-12-04T07:00:00+01:00'],
+  ['7h45', 'gel final', 'gel final', '2026-12-04T07:45:00+01:00'],
+].map(([h, court, long, iso]) => ({ h, court, long, t: Date.parse(iso) }));
+// Orbite des cerveaux (maquette V2) : la Mère au centre, les 7 sur une ellipse en perspective, un tour en 45 s.
+const ORBITE = { cx: 416, cy: 230, rx: 350, ry: 120, tour: 45000 };
+// anneau, piste, texte
+const TEINTES = { actif: ['#0071E3', '#E3EEFC', '#1D1D1F'], fini: ['#34C759', '#DDF5E3', '#248A3D'],
+  personne: ['#FF9F0A', '#FFEFD6', '#A04500'], vide: ['#C7C7CC', '#F2F2F5', '#86868B'] };
+const COULEUR_FIL = { fusion: '#0071E3', tache: '#248A3D', cerveau: '#248A3D', palier: '#248A3D', jalon: '#248A3D' };
+const NOMS = { '00': 'MÈRE', '01': 'SUJET', '02': 'DESIGN', '03': 'FRONT', '04': 'BACK', '05': 'INFRA', '06': 'DÉFIS', '07': 'PITCH' };
+
+// ?horloge=<ISO> : décale l'horloge sur cet instant (vérification seulement).
+const param = new URLSearchParams(location.search).get('horloge');
+const decalage = param && !isNaN(Date.parse(param)) ? Date.parse(param) - Date.now() : 0;
+const maintenant = () => Date.now() + decalage;
+const $ = id => document.getElementById(id);
+
+function el(tag, classe, texte) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texte != null) e.textContent = texte;  // jamais innerHTML : titres d'issues = contenu non fiable
+  return e;
+}
+function hms(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':');
+}
+function hhmm(iso) {
+  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+}
+
+// Mise à l'échelle : la scène 1920×1080 remplit la fenêtre.
+function echelle() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $('scene').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', echelle);
+echelle();
+
+// Frise : un repère par jalon.
+const jalonsEl = JALONS.map(j => {
+  const e = el('div', 'jalon');
+  e.style.left = `${(j.t - DEBUT) / (FIN - DEBUT) * 100}%`;
+  e.append(el('i'), el('b', '', j.h), el('span', '', j.court));
+  $('frise').insertBefore(e, $('maintenant'));
+  return e;
+});
+
+let donnees = null;
+
+function tick() {
+  const t = maintenant();
+  const frac = Math.min(1, Math.max(0, (t - DEBUT) / (FIN - DEBUT)));
+  $('frise-fait').style.width = `${frac * 100}%`;
+  $('maintenant').style.left = `${frac * 100}%`;
+  $('maintenant').style.display = t >= DEBUT && t < FIN ? '' : 'none';
+  const prochain = JALONS.find(j => j.t > t);
+  JALONS.forEach((j, i) => { jalonsEl[i].className = 'jalon' + (j === prochain ? ' prochain' : j.t <= t ? ' passe' : ''); });
+  if (t < DEBUT) {
+    $('chrono-label').textContent = 'Début dans';
+    $('chrono').textContent = hms(DEBUT - t);
+    $('prochain').textContent = 'La Nuit commence jeudi à 16h39';
+    $('ecoule').textContent = 'jeu. 16h39 → ven. 8h01';
+  } else if (t >= FIN) {
+    $('chrono-label').textContent = 'La Nuit est finie';
+    $('chrono').textContent = 'Terminé';
+    $('prochain').textContent = 'Bravo à toute l\'équipe';
+    $('ecoule').textContent = 'jeu. 16h39 → ven. 8h01';
+  } else {
+    $('chrono-label').textContent = 'Temps restant';
+    $('chrono').textContent = hms(FIN - t);
+    $('prochain').textContent = prochain ? `Prochain jalon : ${prochain.h}, ${prochain.long} · dans ${hms(prochain.t - t)}` : 'Dernière ligne droite : fin à 8h01';
+    $('ecoule').textContent = `jeu. 16h39 → ven. 8h01 · écoulé ${hms(t - DEBUT)}`;
+  }
+  fraicheur();
+}
+
+// Fraîcheur sur l'horloge réelle (pas celle décalée par ?horloge).
+function fraicheur() {
+  const f = $('fraicheur');
+  if (!donnees || !donnees.maj) {
+    f.className = 'figee';
+    const erreur = donnees && donnees.erreur && donnees.erreur !== 'première collecte en cours' ? String(donnees.erreur) : '';
+    f.textContent = erreur ? `Collecte impossible · ${erreur.slice(0, 80)}` : 'en attente de la première collecte';
+    return;
+  }
+  const age = (Date.now() - Date.parse(donnees.maj)) / 1000;
+  if (age > 120) {
+    f.className = 'figee';
+    const erreur = donnees.erreur ? ` · ${String(donnees.erreur).slice(0, 60)}` : '';
+    f.textContent = `Données figées depuis ${hhmm(donnees.maj)}${erreur}`;
+  } else {
+    f.className = '';
+    f.textContent = `maj il y a ${Math.max(0, Math.round(age))} s`;
+  }
+}
+
+function rendre(d) {
+  const g = d.global;
+  $('global').textContent = g == null ? '—' : `${g} %`;
+  $('global-barre').style.width = `${g || 0}%`;
+  const c = d.compte || {};
+  $('todo-compte').textContent = `${c.finies || 0} finies · ${c.en_cours || 0} en cours · ${c.libres || 0} libres`;
+
+  const alertes = d.alertes || [];
+  $('alertes').classList.toggle('ras', alertes.length === 0);
+  const liste = $('alertes-liste');
+  liste.replaceChildren();
+  if (!alertes.length) liste.append(d.maj ? el('span', 'ras-texte', 'RAS : rien à signaler') : el('span', 'ras-texte gris', 'en attente des données'));
+  alertes.slice(0, 4).forEach(a => liste.append(el('span', 'puce', a)));
+  if (alertes.length > 4) liste.append(el('span', 'puce', `+${alertes.length - 4} autres`));
+
+  orbite = [];
+  const noeuds = $('noeuds');
+  noeuds.replaceChildren();
+  $('rayons').replaceChildren();
+  (d.cerveaux || []).forEach(cv => {
+    const [ring, piste] = TEINTES[cv.id === '00' ? 'actif' : cv.etat] || TEINTES.vide;
+    const n = el('div', 'noeud');
+    n.append(anneau(cv.pct, ring, piste));
+    const contenu = el('div', 'contenu');
+    const pct = el('span', 'pct', cv.pct == null ? '—' : `${cv.pct}%`);
+    const nom = el('span', 'nom', cv.nom || NOMS[cv.id]);
+    contenu.append(pct, nom);
+    n.append(contenu);
+    noeuds.append(n);
+    if (cv.id === '00') {
+      Object.assign(n.style, { left: `${ORBITE.cx - 75}px`, top: `${ORBITE.cy - 80}px`, width: '150px', height: '150px', zIndex: 5,
+        filter: 'drop-shadow(0 10px 18px rgba(0,0,0,.12))' });
+      pct.style.fontSize = '36px';
+      nom.style.fontSize = '16px';
+    } else {
+      const rayon = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      rayon.setAttribute('x1', ORBITE.cx);
+      rayon.setAttribute('y1', ORBITE.cy - 30);
+      $('rayons').append(rayon);
+      orbite.push({ n, pct, nom, rayon, rang: orbite.length });
+    }
+  });
+  tourner();
+
+  const fil = $('fil');
+  fil.replaceChildren();
+  const derniers = (d.evenements || []).slice(-6).reverse();
+  if (!derniers.length) fil.append(el('span', 'vide-todo', 'Rien pour l’instant.'));
+  derniers.forEach(e => {
+    const ligne = el('div', 'fil-ligne');
+    const t = el('span', 'fil-t', e.texte);
+    t.style.color = COULEUR_FIL[e.type] || '#1D1D1F';
+    if (COULEUR_FIL[e.type] && e.type !== 'fusion') t.style.fontWeight = '700';
+    ligne.append(el('span', 'fil-h mono', e.heure || ''), t);
+    fil.append(ligne);
+  });
+
+  const todo = $('todo-liste');
+  todo.replaceChildren();
+  const taches = d.taches || [];
+  const enCours = taches.filter(t => t.qui && t.qui.length);
+  const libres = taches.filter(t => !t.qui || !t.qui.length);
+  if (!taches.length) todo.append(el('span', 'vide-todo', 'Aucune tâche ouverte pour l\'instant.'));
+  enCours.forEach(t => {
+    const art = el('article', 'tache');
+    const ligne = el('div', 'ligne');
+    const mini = el('div', 'barre mini');
+    const fill = el('div');
+    fill.style.width = `${t.pct}%`;
+    mini.append(fill);
+    ligne.append(el('span', 'n mono', `#${t.num}`), el('span', 't', t.titre), el('span', 'qui', t.qui.join(', ')), mini, el('span', 'p mono', `${t.pct} %`));
+    art.append(ligne);
+    (t.etapes || []).forEach(s => {
+      const e = el('div', 'etape');
+      e.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#AEAEB2" stroke-width="1.5"><rect x="1.5" y="1.5" width="13" height="13" rx="3"></rect></svg>';
+      e.append(el('span', '', s));
+      art.append(e);
+    });
+    todo.append(art);
+  });
+  if (libres.length) {
+    todo.append(el('span', 'libres-titre', 'LIBRES'));
+    libres.forEach(t => {
+      const ligne = el('div', 'ligne libre');
+      ligne.append(el('span', 'n mono', `#${t.num}`), el('span', 't', t.titre), el('span', 'badge-libre', `libre · ${NOMS[t.cerveau] || ''}`));
+      todo.append(ligne);
+    });
+  }
+}
+
+// Anneau de progression façon Apple Watch (piste teintée + arc).
+function anneau(pct, ring, piste) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('aria-hidden', 'true');
+  const cercle = (stroke, extra) => {
+    const c = document.createElementNS(ns, 'circle');
+    Object.entries({ cx: 50, cy: 50, r: 44, fill: 'none', stroke, 'stroke-width': 11, ...extra }).forEach(([k, v]) => c.setAttribute(k, v));
+    svg.append(c);
+  };
+  cercle(piste, { fill: '#FFFFFF' });
+  if (pct) cercle(ring, { 'stroke-linecap': 'round', 'stroke-dasharray': `${(2 * Math.PI * 44 * pct / 100).toFixed(1)} 400`, transform: 'rotate(-90 50 50)' });
+  return svg;
+}
+
+// Rotation : l'angle vient de l'horloge (pas d'un compteur) ; un onglet resté en arrière-plan repart au bon endroit.
+let orbite = [];
+function tourner() {
+  const base = (Date.now() % ORBITE.tour) / ORBITE.tour * 2 * Math.PI;
+  orbite.forEach(o => {
+    const a = Math.PI / 2 + o.rang * 2 * Math.PI / 7 + base;
+    const prof = (Math.sin(a) + 1) / 2;  // 1 = devant
+    const d = 64 + 44 * prof;
+    const x = ORBITE.cx + ORBITE.rx * Math.cos(a), y = ORBITE.cy + ORBITE.ry * Math.sin(a);
+    Object.assign(o.n.style, { left: `${x - d / 2}px`, top: `${y - d / 2}px`, width: `${d}px`, height: `${d}px`,
+      zIndex: prof > 0.45 ? 6 : 2, opacity: (0.55 + 0.45 * prof).toFixed(2),
+      filter: `drop-shadow(0 ${(2 + 8 * prof).toFixed(0)}px ${(6 + 12 * prof).toFixed(0)}px rgba(0,0,0,.12))` });
+    o.pct.style.fontSize = `${(15 + 9 * prof).toFixed(0)}px`;
+    o.nom.style.fontSize = `${(10 + 3 * prof).toFixed(0)}px`;
+    o.rayon.setAttribute('x2', x.toFixed(0));
+    o.rayon.setAttribute('y2', y.toFixed(0));
+    o.rayon.setAttribute('stroke-width', (1 + 1.5 * prof).toFixed(1));
+  });
+}
+(function boucle() { tourner(); requestAnimationFrame(boucle); })();
+
+async function charger() {
+  try {
+    const r = await fetch('/data.json', { cache: 'no-store' });
+    if (r.ok) {
+      donnees = await r.json();
+      rendre(donnees);
+      const n = nouveaux(suivi, donnees);
+      suivi = n.suivi;
+      if (n.lot.length) annoncer(n.lot);
+    }
+  } catch (e) { /* serveur injoignable : on garde les dernières données, la fraîcheur vire à l'orange */ }
+  fraicheur();
+}
+
+// Défilement de la to-do quand elle dépasse : 1 px / 50 ms, pause de 3 s en bas puis en haut.
+let attente = 3000;
+setInterval(() => {
+  const liste = $('todo-liste');
+  const max = liste.scrollHeight - liste.clientHeight;
+  $('fondu').style.display = max > 0 ? 'block' : 'none';
+  if (max <= 0) { liste.scrollTop = 0; return; }
+  if (attente > 0) { attente -= 50; return; }
+  if (liste.scrollTop >= max - 1) { liste.scrollTop = 0; attente = 3000; return; }
+  liste.scrollTop += 1;
+  if (liste.scrollTop >= max - 1) attente = 3000;
+}, 50);
+
+tick();
+setInterval(tick, 1000);
+// Sons, voix et bandeau : un lot à la fois, jamais interrompu par le suivant.
+const moteur = creerMoteur();
+let suivi = null;
+let file = Promise.resolve();
+let cede = false;
+const BORDS = { case: '#0071E3', push: '#0071E3', fusion: '#34C759' };
+const FONDS = { tache: ['#0071E3', '#FFFFFF'], cerveau: ['#248A3D', '#FFFFFF'], palier: ['#C93400', '#FFFFFF'], jalon: ['#FF9F0A', '#1D1D1F'] };
+
+function etatSon() {
+  const texte = cede ? 'son repris par un autre onglet' : moteur.muet ? 'son coupé (M)' : '';
+  $('son-etat').textContent = texte;
+  $('son-etat').hidden = !texte;
+}
+// Un seul onglet parle : le dernier où l'on clique « Activer le son » prend le son ; les autres se taisent
+// mais continuent d'afficher. Un onglet ouvert puis refermé sans clic ne coupe donc jamais la TV.
+const canal = 'BroadcastChannel' in window ? new BroadcastChannel('ecran-sons') : null;
+if (canal) canal.onmessage = () => { cede = true; moteur.muet = true; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); etatSon(); };
+$('activer').addEventListener('click', () => {
+  moteur.activer();
+  cede = false;
+  moteur.muet = false;
+  if (canal) canal.postMessage({ actif: Date.now() });
+  $('activer').hidden = true;
+  etatSon();
+});
+addEventListener('keydown', e => {
+  if ((e.key === 'm' || e.key === 'M') && !cede) { moteur.basculerMuet(); etatSon(); }
+});
+
+function bandeau(texte, type) {
+  const a = $('annonce');
+  a.textContent = texte;  // texte d'issue ou d'étape : jamais innerHTML
+  a.style.borderColor = BORDS[type] || (FONDS[type] || ['#0071E3'])[0];
+  a.hidden = false;
+}
+
+async function traiterLot(lot) {
+  const p = planifier(lot);
+  const typeDe = texte => (lot.find(e => e.texte === texte) || {}).type;
+  if (p.objectif) {
+    const [fond, couleur] = FONDS[p.objectif.type];
+    const f = $('fete');
+    Object.assign(f.style, { background: fond, color: couleur });
+    f.textContent = p.objectif.texte;
+    f.hidden = false;
+    await moteur.jouer(p.son);
+    f.hidden = true;
+  } else {
+    bandeau(p.voix[0].texte, p.son);
+    await moteur.jouer(p.son);
+  }
+  for (const v of p.voix) {
+    bandeau(v.texte, typeDe(v.texte));
+    await Promise.all([moteur.dire(v.texte, v.clip), attendre(dureeBandeau(v.texte))]);
+  }
+  $('annonce').hidden = true;
+}
+
+function annoncer(lot) {
+  file = file.then(() => traiterLot(lot)).catch(() => { $('fete').hidden = true; $('annonce').hidden = true; });
+}
+
+// Clips d'annonceur (voix.py) : absents → voix du navigateur.
+fetch('/voix/index.json', { cache: 'no-store' }).then(r => r.json()).then(moteur.chargerClips).catch(() => {});
+etatSon();
+charger();
+setInterval(charger, 5000);
+</script>
+</body>
+</html>

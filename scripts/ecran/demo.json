@@ -1,0 +1,33 @@
+{
+  "global": 46,
+  "compte": {"finies": 11, "en_cours": 9, "libres": 3},
+  "cerveaux": [
+    {"id": "00", "nom": "MÈRE", "pct": 46, "resp": "Raji", "etat": "actif", "actifs": []},
+    {"id": "01", "nom": "SUJET", "pct": 100, "resp": "Inès", "etat": "fini", "actifs": []},
+    {"id": "02", "nom": "DESIGN", "pct": 100, "resp": "Chloé", "etat": "fini", "actifs": []},
+    {"id": "03", "nom": "FRONT", "pct": 48, "resp": "Léa", "etat": "actif", "actifs": ["Léa", "Chloé"]},
+    {"id": "04", "nom": "BACK", "pct": 55, "resp": "Tom", "etat": "actif", "actifs": ["Tom", "Inès"]},
+    {"id": "05", "nom": "INFRA", "pct": 80, "resp": "Sam", "etat": "actif", "actifs": ["Sam"]},
+    {"id": "06", "nom": "DÉFIS", "pct": 20, "resp": "Malik", "etat": "actif", "actifs": ["Malik"]},
+    {"id": "07", "nom": "PITCH", "pct": 10, "resp": "Yanis", "etat": "personne", "actifs": []}
+  ],
+  "taches": [
+    {"num": 7, "titre": "Écran d'accueil", "qui": ["Léa"], "cerveau": "03", "pct": 60, "etapes": ["Brancher la liste sur l'API", "État vide", "Livrer : /sync livrer"]},
+    {"num": 9, "titre": "Formulaire de participation", "qui": ["Chloé"], "cerveau": "03", "pct": 25, "etapes": ["Champs et validation", "Message d'erreur", "Envoi à l'API"]},
+    {"num": 13, "titre": "Page des résultats", "qui": ["Léa"], "cerveau": "03", "pct": 10, "etapes": ["Tableau des scores", "Tri par date", "Version mobile"]},
+    {"num": 11, "titre": "Route POST /api/participations", "qui": ["Tom"], "cerveau": "04", "pct": 70, "etapes": ["Test du cas doublon", "Livrer : /sync livrer"]},
+    {"num": 12, "titre": "Modèle des scores", "qui": ["Inès"], "cerveau": "04", "pct": 40, "etapes": ["Calcul du classement", "Index sur la date", "Livrer : /sync livrer"]},
+    {"num": 14, "titre": "Variables d'environnement en prod", "qui": ["Sam"], "cerveau": "05", "pct": 80, "etapes": ["Livrer : /sync livrer"]},
+    {"num": 15, "titre": "Sauvegarde de la base", "qui": ["Sam"], "cerveau": "05", "pct": 50, "etapes": ["Script de sauvegarde", "Tester la restauration"]},
+    {"num": 16, "titre": "Défi accessibilité : audit", "qui": ["Malik"], "cerveau": "06", "pct": 20, "etapes": ["Contrastes", "Navigation clavier", "Rédiger le rendu"]},
+    {"num": 17, "titre": "Défi éco-conception : mesure", "qui": ["Malik"], "cerveau": "06", "pct": 0, "etapes": ["Mesurer le poids des pages", "Réduire les images"]},
+    {"num": 18, "titre": "Page « À propos »", "qui": [], "cerveau": "03", "pct": 0, "etapes": []},
+    {"num": 20, "titre": "Mode sombre", "qui": [], "cerveau": "03", "pct": 0, "etapes": []},
+    {"num": 21, "titre": "Script de la démo", "qui": [], "cerveau": "07", "pct": 0, "etapes": []}
+  ],
+  "alertes": [
+    "3 tâches libres : #18, #20, #21",
+    "Yanis : aucune tâche en cours",
+    "branche malik : 12 commits de retard sur main"
+  ]
+}

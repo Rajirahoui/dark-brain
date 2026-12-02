@@ -257,8 +257,13 @@ JALONS = {  # nom → (heure limite, annonce) ; 23h, 3h, 7h, 7h45 restent des ju
 }
 
 
-def _evt(type_: str, texte: str, cles: tuple = ()) -> dict:
-    return {"type": type_, "rang": RANGS[type_], "texte": texte, "cles": list(cles)}
+def _evt(type_: str, texte: str, cles: tuple = (), clip: str = "") -> dict:
+    return {"type": type_, "rang": RANGS[type_], "texte": texte, "cles": list(cles), "clip": clip}
+
+
+def _clip(type_: str, slugs: list) -> str:
+    """Clip de voix : prénom seulement s'il y a une seule personne connue, sinon le clip générique."""
+    return f"{type_}-{slugs[0]}" if len(slugs) == 1 and slugs[0] else f"{type_}-_"
 
 
 def _lisible(texte: str, n: int = 80) -> str:
@@ -311,10 +316,14 @@ def evenements(avant: Optional[dict], apres: dict, maintenant: datetime, deja: s
         return []
     out: list[dict] = []
     prenom = _prenoms(apres)
+    slug = {p["github"]: p["slug"] for p in apres.get("membres", []) if p.get("github") and p.get("slug")}
     issues = {i["number"]: i for i in apres.get("issues", [])}
 
     def noms_de(issue: Optional[dict]) -> list[str]:
         return [prenom.get(a["login"], a["login"]) for a in (issue or {}).get("assignees", [])]
+
+    def slugs_de(issue: Optional[dict]) -> list:
+        return [slug.get(a["login"]) for a in (issue or {}).get("assignees", [])]
 
     plans_avant = fusionner_plans(avant.get("plans", []))
     for chemin, texte in sorted(fusionner_plans(apres.get("plans", [])).items()):
@@ -322,45 +331,49 @@ def evenements(avant: Optional[dict], apres: dict, maintenant: datetime, deja: s
         restantes = Counter(t for c, t in liste_etapes(plans_avant.get(chemin, "")) if c)
         n = issue_du_plan(texte)
         qui = _sujet(noms_de(issues.get(n)), "a coché", "ont coché") or "Quelqu'un a coché"
+        clip = _clip("case", slugs_de(issues.get(n)))
         for c, t in liste_etapes(texte):
             if c and restantes[t] > 0:
                 restantes[t] -= 1
             elif c:
-                out.append(_evt("case", f"{qui} : {_lisible(t)}"))
+                out.append(_evt("case", f"{qui} : {_lisible(t)}", clip=clip))
 
     par_slug = {p["slug"]: p.get("prenom") or p["slug"] for p in apres.get("membres", []) if p.get("slug")}
     for branche, sujets in sorted(apres.get("commits", {}).items()):
         n = sum(1 for s in sujets if not s.startswith("plan: avancement"))
         if branche != "main" and n:
-            out.append(_evt("push", f"{par_slug.get(branche, branche)} a poussé {_pluriel(n, 'commit')} sur sa branche"))
+            out.append(_evt("push", f"{par_slug.get(branche, branche)} a poussé {_pluriel(n, 'commit')} sur sa branche",
+                            clip=_clip("push", [branche if branche in par_slug else None])))
 
     fusionnees = {p["number"] for p in avant.get("prs", []) if p.get("mergedAt")}
     for p in sorted(apres.get("prs", []), key=lambda p: p["number"]):
         if p.get("mergedAt") and p["number"] not in fusionnees:
             login = (p.get("author") or {}).get("login", "?")
-            out.append(_evt("fusion", f"{prenom.get(login, login)} a fusionné dans main"))
+            out.append(_evt("fusion", f"{prenom.get(login, login)} a fusionné dans main", clip=_clip("fusion", [slug.get(login)])))
 
     ouvertes = {i["number"] for i in avant.get("issues", []) if i.get("state") == "OPEN"}
     for n, i in sorted(issues.items()):
         if est_tache(i) and i.get("state") == "CLOSED" and n in ouvertes:  # même règle que le % (hors NOT_PLANNED)
             qui = _sujet(noms_de(i), "a fini", "ont fini")
             titre = i.get("title", "")
-            out.append(_evt("tache", f"{qui} la tâche {n}, {titre}" if qui else f"La tâche {n} est finie, {titre}"))
+            out.append(_evt("tache", f"{qui} la tâche {n}, {titre}" if qui else f"La tâche {n} est finie, {titre}",
+                            clip=_clip("tache", slugs_de(i))))
 
     d_avant, d_apres = construire(avant, maintenant), construire(apres, maintenant)
     pct_avant = {c["id"]: c["pct"] for c in d_avant["cerveaux"]}
     for c in d_apres["cerveaux"]:
         cle = f"cerveau:{c['id']}"
         if c["id"] != "00" and c["pct"] == 100 and pct_avant.get(c["id"]) != 100 and cle not in deja:
-            out.append(_evt("cerveau", f"Cerveau {c['nom']} terminé !", (cle,)))
+            out.append(_evt("cerveau", f"Cerveau {c['nom']} terminé !", (cle,), f"cerveau-{c['id']}"))
     franchis = [p for p in PALIERS
                 if (d_avant["global"] or 0) < p <= (d_apres["global"] or 0) and f"palier:{p}" not in deja]
     if franchis:
-        out.append(_evt("palier", f"Le projet est à {franchis[-1]} % !", tuple(f"palier:{p}" for p in franchis)))
+        out.append(_evt("palier", f"Le projet est à {franchis[-1]} % !", tuple(f"palier:{p}" for p in franchis),
+                        f"palier-{franchis[-1]}"))
 
     tenus = jalons_tenus(apres)
     for nom, (heure, texte) in JALONS.items():
         if nom in tenus and f"jalon:{nom}" not in deja and maintenant < heure:
-            out.append(_evt("jalon", texte, (f"jalon:{nom}",)))
+            out.append(_evt("jalon", texte, (f"jalon:{nom}",), f"jalon-{nom}"))
 
     return sorted(out, key=lambda e: -e["rang"])

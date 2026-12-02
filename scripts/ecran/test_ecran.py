@@ -214,7 +214,7 @@ class TestEvenements(unittest.TestCase):
         avant = src([iss(7, ["pole:front"], who=["lea99"])], [LEA], [(PLAN, "Issue: #7\n- [ ] brancher la liste sur l'API\n")])
         apres = src([iss(7, ["pole:front"], who=["lea99"])], [LEA], [(PLAN, "Issue: #7\n- [x] brancher la liste sur l'API\n")])
         self.assertEqual(du_type(calcul.evenements(avant, apres, T, set()), "case"),
-                         [{"type": "case", "rang": 1, "texte": "Léa a coché : brancher la liste sur l'API", "cles": []}])
+                         [{"type": "case", "rang": 1, "texte": "Léa a coché : brancher la liste sur l'API", "cles": [], "clip": "case-lea"}])
 
     def test_case_etapes_au_texte_identique(self):
         avant = src([iss(7, ["pole:front"], who=["lea99"])], [LEA], [(PLAN, "Issue: #7\n- [x] Step 5: Commit\n- [ ] Step 5: Commit\n")])
@@ -272,7 +272,7 @@ class TestEvenements(unittest.TestCase):
         avant = src([iss(1, ["pole:front"])])
         apres = src([iss(1, ["pole:front"], state="CLOSED", reason="COMPLETED")])
         self.assertEqual(du_type(calcul.evenements(avant, apres, T, set()), "cerveau"),
-                         [{"type": "cerveau", "rang": 5, "texte": "Cerveau FRONT terminé !", "cles": ["cerveau:03"]}])
+                         [{"type": "cerveau", "rang": 5, "texte": "Cerveau FRONT terminé !", "cles": ["cerveau:03"], "clip": "cerveau-03"}])
         self.assertEqual(du_type(calcul.evenements(avant, apres, T, {"cerveau:03"}), "cerveau"), [])
 
     def test_palier_le_plus_haut(self):
@@ -281,7 +281,7 @@ class TestEvenements(unittest.TestCase):
                         for n in range(1, 6)])
         self.assertEqual(du_type(calcul.evenements(taches(1), taches(4), T, set()), "palier"),
                          [{"type": "palier", "rang": 6, "texte": "Le projet est à 75 % !",
-                           "cles": ["palier:25", "palier:50", "palier:75"]}])
+                           "cles": ["palier:25", "palier:50", "palier:75"], "clip": "palier-75"}])
         self.assertEqual(du_type(calcul.evenements(taches(3), taches(2), T, set()), "palier"), [])
         self.assertEqual(du_type(calcul.evenements(taches(2), taches(3), T, {"palier:50"}), "palier"), [])
 
@@ -308,6 +308,31 @@ class TestEvenements(unittest.TestCase):
         self.assertEqual(rangs, sorted(rangs, reverse=True))
         types = [e["type"] for e in evts]
         self.assertLess(types.index("tache"), types.index("fusion"))
+
+    def test_clip_personne(self):
+        pr = {"number": 30, "state": "OPEN", "mergedAt": None, "author": {"login": "raji1"}, "headRefName": "rajirahoui", "title": "x"}
+        avant = src([iss(7, ["pole:front"], who=["lea99"]), iss(8, ["pole:back"])], [LEA, TOM, RAJI],
+                    [(PLAN, "Issue: #7\n- [ ] a\n")], prs=[pr])
+        apres = src([iss(7, ["pole:front"], state="CLOSED", reason="COMPLETED", who=["lea99"]), iss(8, ["pole:back"])],
+                    [LEA, TOM, RAJI], [(PLAN, "Issue: #7\n- [x] a\n")],
+                    prs=[dict(pr, state="MERGED", mergedAt="2026-12-04T00:10:00Z")], commits={"tom": ["feat: x"]})
+        clips = {e["type"]: e["clip"] for e in calcul.evenements(avant, apres, T, set())}
+        self.assertEqual((clips["case"], clips["push"], clips["fusion"], clips["tache"]),
+                         ("case-lea", "push-tom", "fusion-rajirahoui", "tache-lea"))
+
+    def test_clip_generique(self):
+        pr = {"number": 30, "state": "OPEN", "mergedAt": None, "author": {"login": "inconnu42"}, "headRefName": "x", "title": "x"}
+        avant = src([iss(7, ["pole:front"], who=["lea99", "tom7"])], [LEA, TOM], [(PLAN, "Issue: #7\n- [ ] a\n")], prs=[pr])
+        apres = src([iss(7, ["pole:front"], who=["lea99", "tom7"])], [LEA, TOM], [(PLAN, "Issue: #7\n- [x] a\n")],
+                    prs=[dict(pr, state="MERGED", mergedAt="2026-12-04T00:10:00Z")], commits={"feature-x": ["feat: x"]})
+        clips = {e["type"]: e["clip"] for e in calcul.evenements(avant, apres, T, set())}
+        self.assertEqual((clips["case"], clips["fusion"], clips["push"]), ("case-_", "fusion-_", "push-_"))
+
+    def test_clip_objectifs(self):
+        avant = src([iss(1, ["pole:infra"], title="Mise en ligne : déployer")])
+        apres = src([iss(1, ["pole:infra"], state="CLOSED", reason="COMPLETED", title="Mise en ligne : déployer")])
+        clips = {e["type"]: e["clip"] for e in calcul.evenements(avant, apres, h(3, 19), set())}
+        self.assertEqual((clips["cerveau"], clips["palier"], clips["jalon"]), ("cerveau-05", "palier-100", "jalon-en-ligne"))
 
     def test_deja_initial_couvre_ce_qui_est_vrai(self):
         s = src([iss(1, ["pole:design"], state="CLOSED", reason="COMPLETED", title="Maquette des écrans clés"),
@@ -494,6 +519,10 @@ class TestSons(unittest.TestCase):
     def test_evenement_demo_cycle(self):
         self.assertEqual([serveur.evenement_demo(i)["type"] for i in range(8)],
                          ["case", "push", "fusion", "tache", "cerveau", "palier", "jalon", "case"])
+
+    def test_evenement_demo_clips(self):
+        self.assertEqual([serveur.evenement_demo(i)["clip"] for i in range(7)],
+                         ["case-lea", "push-tom", "fusion-sam", "tache-lea", "cerveau-03", "palier-50", "jalon-en-ligne"])
 
     def test_serveur_sert_sons_js(self):
         d = tempfile.mkdtemp()

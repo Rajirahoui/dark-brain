@@ -23,10 +23,13 @@ import calcul  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(ICI))
 SOURCES_VIDES = {"membres": [], "issues": [], "prs": [], "retards": {}, "plans": [], "tetes": {}, "commits": {}}
 DEMO = [  # un événement factice par type, pour entendre et voir chaque son avant la Nuit
-    ("case", "Léa a coché : brancher la liste sur l'API"), ("push", "Tom a poussé 3 commits sur sa branche"),
-    ("fusion", "Sam a fusionné dans main"), ("tache", "Léa a fini la tâche 7, écran d'accueil"),
-    ("cerveau", "Cerveau FRONT terminé !"), ("palier", "Le projet est à 50 % !"),
-    ("jalon", "Jalon tenu : appli en ligne avant 20 h !"),
+    ("case", "Léa a coché : brancher la liste sur l'API", "case-lea"),
+    ("push", "Tom a poussé 3 commits sur sa branche", "push-tom"),
+    ("fusion", "Sam a fusionné dans main", "fusion-sam"),
+    ("tache", "Léa a fini la tâche 7, écran d'accueil", "tache-lea"),
+    ("cerveau", "Cerveau FRONT terminé !", "cerveau-03"),
+    ("palier", "Le projet est à 50 % !", "palier-50"),
+    ("jalon", "Jalon tenu : appli en ligne avant 20 h !", "jalon-en-ligne"),
 ]
 
 
@@ -108,8 +111,8 @@ def ajouter_evenements(cache: dict, memoire: dict, evts: list[dict]) -> None:
 
 
 def evenement_demo(i: int) -> dict:
-    type_, texte = DEMO[i % len(DEMO)]
-    return {"type": type_, "rang": calcul.RANGS[type_], "texte": texte, "cles": []}
+    type_, texte, clip = DEMO[i % len(DEMO)]
+    return {"type": type_, "rang": calcul.RANGS[type_], "texte": texte, "cles": [], "clip": clip}
 
 
 def rafraichir(cache: dict, collecteur: Callable[[], dict], maintenant: datetime,

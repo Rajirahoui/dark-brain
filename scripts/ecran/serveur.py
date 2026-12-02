@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -146,6 +147,15 @@ def creer_serveur(port: int, cache: dict, page: str) -> ThreadingHTTPServer:
                 with open(fichier, "rb") as f:
                     corps = f.read()
                 type_ = "text/html; charset=utf-8" if chemin == "/" else "application/javascript; charset=utf-8"
+            elif chemin == "/voix/index.json":
+                index = os.path.join(os.path.dirname(page), "voix", "index.json")
+                corps = open(index, "rb").read() if os.path.exists(index) else b"{}"
+                type_ = "application/json; charset=utf-8"
+            elif chemin.startswith("/voix/") and re.fullmatch(r"[a-z0-9_-]+\.mp3", chemin[len("/voix/"):]) \
+                    and os.path.isfile(os.path.join(os.path.dirname(page), "voix", chemin[len("/voix/"):])):
+                with open(os.path.join(os.path.dirname(page), "voix", chemin[len("/voix/"):]), "rb") as f:
+                    corps = f.read()
+                type_ = "audio/mpeg"
             elif chemin == "/data.json":
                 corps, type_ = json.dumps(cache, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
             else:

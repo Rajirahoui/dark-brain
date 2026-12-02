@@ -524,6 +524,42 @@ class TestSons(unittest.TestCase):
         self.assertEqual([serveur.evenement_demo(i)["clip"] for i in range(7)],
                          ["case-lea", "push-tom", "fusion-sam", "tache-lea", "cerveau-03", "palier-50", "jalon-en-ligne"])
 
+    def serveur_voix(self, clips=None):
+        """Page + dossier voix/ temporaires ; renvoie l'URL de base."""
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        with open(os.path.join(d, "index.html"), "w") as f:
+            f.write("<p>ok</p>")
+        if clips is not None:
+            os.makedirs(os.path.join(d, "voix"))
+            for nom, octets in clips.items():
+                with open(os.path.join(d, "voix", nom), "wb") as f:
+                    f.write(octets)
+        srv = serveur.creer_serveur(0, {}, os.path.join(d, "index.html"))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def test_voix_index_absent(self):
+        with urllib.request.urlopen(self.serveur_voix() + "/voix/index.json") as r:
+            self.assertEqual(json.load(r), {})
+
+    def test_voix_clip_servi(self):
+        base = self.serveur_voix({"case-lea.mp3": b"ID3fake", "index.json": b'{"case-lea": {}}'})
+        with urllib.request.urlopen(base + "/voix/case-lea.mp3") as r:
+            self.assertEqual((r.headers["Content-Type"], r.read()), ("audio/mpeg", b"ID3fake"))
+        with urllib.request.urlopen(base + "/voix/index.json") as r:
+            self.assertEqual(json.load(r), {"case-lea": {}})
+
+    def test_voix_nom_invalide_404(self):
+        base = self.serveur_voix({"case-lea.mp3": b"x"})
+        for chemin in ("/voix/../serveur.py", "/voix/x.mp3.py", "/voix/ABSENT.mp3", "/voix/absent.mp3", "/voix/%2e%2e/index.html"):
+            with self.assertRaises(urllib.error.HTTPError, msg=chemin) as e:
+                urllib.request.urlopen(base + chemin)
+            self.assertEqual(e.exception.code, 404, chemin)
+            e.exception.close()
+
     def test_serveur_sert_sons_js(self):
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d)

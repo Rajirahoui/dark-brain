@@ -24,6 +24,17 @@ header { display: flex; justify-content: space-between; align-items: center; hei
 #fraicheur::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #2DD4BF; }
 #fraicheur.figee { background: #3A2A0C; color: #FFC870; font-weight: 600; }
 #fraicheur.figee::before { background: #F5A524; }
+.droite { display: flex; align-items: center; gap: 12px; }
+#son-etat { padding: 6px 16px; border-radius: 999px; background: #1E2330; color: #C9CFDB; font-size: 18px; font-weight: 600; }
+
+#activer { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 5; padding: 22px 48px; border: 0;
+  border-radius: 16px; background: #F5A524; color: #1A1206; font: 700 32px Inter, system-ui, sans-serif; cursor: pointer; }
+#activer:focus-visible { outline: 4px solid #ECEEF4; outline-offset: 4px; }
+#annonce { position: absolute; left: 64px; right: 64px; bottom: 40px; z-index: 4; padding: 22px 32px; border-radius: 16px;
+  background: #161A24; border: 3px solid #5B4BD6; color: #ECEEF4; font-size: 40px; font-weight: 700; }
+#fete { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 120px;
+  text-align: center; font-size: 104px; font-weight: 700; line-height: 1.1; }
+[hidden] { display: none !important; }
 
 .heros { display: flex; justify-content: space-between; align-items: flex-end; flex: none; }
 .bloc { display: flex; flex-direction: column; gap: 8px; }
@@ -97,7 +108,10 @@ header { display: flex; justify-content: space-between; align-items: center; hei
 <div id="scene">
   <header>
     <div class="marque"><b class="titre">DARK BRAIN</b><span>Nuit de l'Info 2026 · EPSI Lille</span></div>
-    <div id="fraicheur" class="figee">en attente de la première collecte</div>
+    <div class="droite">
+      <span id="son-etat" hidden></span>
+      <div id="fraicheur" class="figee">en attente de la première collecte</div>
+    </div>
   </header>
 
   <section class="heros">
@@ -150,8 +164,13 @@ header { display: flex; justify-content: space-between; align-items: center; hei
       <div id="fondu" aria-hidden="true"></div>
     </div>
   </section>
+
+  <div id="annonce" role="status" aria-live="polite" hidden></div>
+  <div id="fete" role="status" aria-live="assertive" hidden></div>
+  <button id="activer" type="button">Activer le son</button>
 </div>
 
+<script src="/sons.js"></script>
 <script>
 'use strict';
 // La Nuit (heure de Paris) et ses jalons, repris du PLAYBOOK.
@@ -336,7 +355,13 @@ function rendre(d) {
 async function charger() {
   try {
     const r = await fetch('/data.json', { cache: 'no-store' });
-    if (r.ok) { donnees = await r.json(); rendre(donnees); }
+    if (r.ok) {
+      donnees = await r.json();
+      rendre(donnees);
+      const n = nouveaux(suivi, donnees);
+      suivi = n.suivi;
+      if (n.lot.length) annoncer(n.lot);
+    }
   } catch (e) { /* serveur injoignable : on garde les dernières données, la fraîcheur vire à l'orange */ }
   fraicheur();
 }
@@ -356,8 +381,70 @@ setInterval(() => {
 
 tick();
 setInterval(tick, 1000);
+// Sons, voix et bandeau : un lot à la fois, jamais interrompu par le suivant.
+const moteur = creerMoteur();
+let suivi = null;
+let file = Promise.resolve();
+let cede = false;
+const BORDS = { case: '#5B4BD6', push: '#5B4BD6', fusion: '#2DD4BF' };
+const FONDS = { tache: ['#5B4BD6', '#FFFFFF'], cerveau: ['#0B7A6E', '#FFFFFF'], palier: ['#C2410C', '#FFFFFF'], jalon: ['#F5A524', '#1A1206'] };
+
+function etatSon() {
+  const texte = cede ? 'son repris par un autre onglet' : moteur.muet ? 'son coupé (M)' : moteur.actif ? '' : 'son désactivé';
+  $('son-etat').textContent = texte;
+  $('son-etat').hidden = !texte;
+}
+$('activer').addEventListener('click', () => {
+  moteur.activer();
+  $('activer').hidden = true;
+  etatSon();
+});
+addEventListener('keydown', e => {
+  if ((e.key === 'm' || e.key === 'M') && !cede) { moteur.muet = !moteur.muet; etatSon(); }
+});
+// Un seul onglet parle : le dernier ouvert prend le son, les autres se taisent mais continuent d'afficher.
+if ('BroadcastChannel' in window) {
+  const canal = new BroadcastChannel('ecran-sons');
+  canal.onmessage = () => { cede = true; moteur.muet = true; etatSon(); };
+  canal.postMessage({ nouveau: Date.now() });
+}
+
+function bandeau(texte, type) {
+  const a = $('annonce');
+  a.textContent = texte;  // texte d'issue ou d'étape : jamais innerHTML
+  a.style.borderColor = BORDS[type] || (FONDS[type] || ['#5B4BD6'])[0];
+  a.hidden = false;
+}
+
+async function traiterLot(lot) {
+  const p = planifier(lot);
+  const typeDe = texte => (lot.find(e => e.texte === texte) || {}).type;
+  if (p.objectif) {
+    const [fond, couleur] = FONDS[p.objectif.type];
+    const f = $('fete');
+    Object.assign(f.style, { background: fond, color: couleur });
+    f.textContent = p.objectif.texte;
+    f.hidden = false;
+    await moteur.jouer(p.son);
+    f.hidden = true;
+  } else {
+    bandeau(p.voix[0], p.son);
+    await moteur.jouer(p.son);
+  }
+  for (const texte of p.voix) {
+    bandeau(texte, typeDe(texte));
+    await moteur.dire(texte);
+  }
+  $('annonce').hidden = true;
+}
+
+function annoncer(lot) {
+  file = file.then(() => traiterLot(lot)).catch(() => { $('fete').hidden = true; $('annonce').hidden = true; });
+}
+
+etatSon();
 charger();
-setInterval(charger, 10000);
+setInterval(charger, 5000);
 </script>
 </body>
 </html>

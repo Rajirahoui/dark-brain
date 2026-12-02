@@ -10,7 +10,8 @@ const { nouveaux, planifier, creerMoteur } = require('./sons.js');
 function fausseVoix() {
   const etat = { annulations: 0 };
   globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
-  globalThis.speechSynthesis = { speak() {}, cancel() { etat.annulations++; }, getVoices() { return []; } };
+  etat.paroles = 0;
+  globalThis.speechSynthesis = { speak() { etat.paroles++; }, cancel() { etat.annulations++; }, getVoices() { return []; } };
   return etat;
 }
 
@@ -60,13 +61,13 @@ test('planifier : le plus haut rang gagne', () => {
   const p = planifier([ev(1, 'case', 'a'), ev(2, 'jalon', 'j'), ev(3, 'fusion', 'f')]);
   assert.equal(p.son, 'jalon');
   assert.equal(p.objectif.type, 'jalon');
-  assert.deepEqual(p.voix, ['j', 'f', 'a']);
+  assert.deepEqual(p.voix.map(v => v.texte), ['j', 'f', 'a']);
 });
 
 test('planifier : rafale', () => {
   const p = planifier([1, 2, 3, 4, 5, 6, 7].map(i => ev(i, 'case')));
   assert.equal(p.voix.length, 5);
-  assert.equal(p.voix[4], '… et 3 autres');
+  assert.equal(p.voix[4].texte, '… et 3 autres');
 });
 
 test("planifier : pas d'objectif", () => {
@@ -77,4 +78,55 @@ test("planifier : pas d'objectif", () => {
 
 test('planifier : lot vide', () => {
   assert.deepEqual(planifier([]), { son: null, objectif: null, voix: [] });
+});
+
+function fauxAudio() {
+  const sons = [];
+  globalThis.Audio = class {
+    constructor(src) { this.src = src; this.pausee = false; sons.push(this); }
+    play() { return Promise.resolve(); }
+    pause() { this.pausee = true; }
+  };
+  return sons;
+}
+
+test('planifier : clips et rafale', () => {
+  const p = planifier([1, 2, 3, 4, 5, 6].map(i => ({ ...ev(i, 'case'), clip: `case-${i}` })));
+  assert.equal(p.voix[0].clip, 'case-1');
+  assert.deepEqual(p.voix[4], { texte: '… et 2 autres', clip: 'rafale' });
+});
+
+test('dire joue le clip quand il existe', async () => {
+  const etat = fausseVoix();
+  const sons = fauxAudio();
+  const moteur = creerMoteur();
+  moteur.actif = true;
+  moteur.chargerClips({ 'fusion-raji': {} });
+  const fini = moteur.dire('Raji a fusionné dans main', 'fusion-raji');
+  sons[0].onended();
+  await fini;
+  assert.equal(sons[0].src, '/voix/fusion-raji.mp3');
+  assert.equal(etat.paroles, 0);
+});
+
+test('dire sans clip : voix du navigateur', () => {
+  const etat = fausseVoix();
+  const sons = fauxAudio();
+  const moteur = creerMoteur();
+  moteur.actif = true;
+  moteur.chargerClips({ 'fusion-raji': {} });
+  moteur.dire('Léa a coché', 'case-lea');
+  assert.equal(sons.length, 0);
+  assert.equal(etat.paroles, 1);
+});
+
+test('clip en erreur : la file avance', async () => {
+  fausseVoix();
+  const sons = fauxAudio();
+  const moteur = creerMoteur();
+  moteur.actif = true;
+  moteur.chargerClips({ rafale: {} });
+  const fini = moteur.dire('… et 2 autres', 'rafale');
+  sons[0].onerror();
+  await fini;
 });

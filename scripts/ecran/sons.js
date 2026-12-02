@@ -20,9 +20,9 @@ function planifier(lot) {
   if (!lot.length) return { son: null, objectif: null, voix: [] };
   const tries = lot.map((e, i) => [e, i]).sort((a, b) => b[0].rang - a[0].rang || a[1] - b[1]).map(x => x[0]);
   const haut = tries[0];
-  const voix = tries.slice(0, 4).map(e => e.texte);
+  const voix = tries.slice(0, 4).map(e => ({ texte: e.texte, clip: e.clip || '' }));
   const reste = tries.length - 4;
-  if (reste > 0) voix.push(reste === 1 ? '… et 1 autre' : `… et ${reste} autres`);
+  if (reste > 0) voix.push({ texte: reste === 1 ? '… et 1 autre' : `… et ${reste} autres`, clip: 'rafale' });
   return { son: haut.type, objectif: OBJECTIFS.includes(haut.type) ? haut : null, voix };
 }
 
@@ -54,7 +54,10 @@ const attendre = ms => new Promise(fin => setTimeout(fin, ms));
 
 function creerMoteur() {
   let ctx = null;
-  const moteur = { muet: false, actif: false };
+  const moteur = { muet: false, actif: false, clips: {}, audio: null };
+
+  // Clips d'annonceur générés par voix.py (voix/index.json) : clé → présent.
+  moteur.chargerClips = index => { moteur.clips = index || {}; };
 
   moteur.activer = () => {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -90,17 +93,30 @@ function creerMoteur() {
   };
 
   // Dit le texte en français ; secours : la file avance même si `onend` ne vient jamais (aucune voix installée).
-  moteur.dire = texte => new Promise(fin => {
+  // Clip d'annonceur s'il existe, sinon voix du navigateur avec le texte complet.
+  moteur.dire = (texte, clip) => new Promise(fin => {
     const limite = Math.max(4000, 90 * texte.length);
-    const parle = moteur.actif && !moteur.muet && typeof speechSynthesis !== 'undefined';
+    const actif = moteur.actif && !moteur.muet;
+    const avecClip = actif && !!clip && Object.prototype.hasOwnProperty.call(moteur.clips, clip) && typeof Audio !== 'undefined';
+    const parle = actif && !avecClip && typeof speechSynthesis !== 'undefined';
     let fait = false;
     const finir = bloquee => {
       if (fait) return;
       fait = true;
       if (bloquee && parle) speechSynthesis.cancel();  // sinon la phrase bloquée retarde toutes les suivantes
+      if (bloquee && moteur.audio) moteur.audio.pause();
+      moteur.audio = null;
       fin();
     };
     setTimeout(() => finir(true), limite);
+    if (avecClip) {
+      const a = new Audio(`/voix/${clip}.mp3`);
+      moteur.audio = a;
+      a.onended = () => finir(false);
+      a.onerror = () => finir(false);  // clip illisible : la file avance quand même
+      a.play().catch(() => finir(false));
+      return;
+    }
     if (!parle) return;
     const u = new SpeechSynthesisUtterance(texte);
     u.lang = 'fr-FR';
@@ -115,6 +131,7 @@ function creerMoteur() {
   moteur.basculerMuet = () => {
     moteur.muet = !moteur.muet;
     if (moteur.muet && typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+    if (moteur.muet && moteur.audio) moteur.audio.pause();
     return moteur.muet;
   };
 

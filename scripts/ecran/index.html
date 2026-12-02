@@ -432,9 +432,9 @@ async function traiterLot(lot) {
     bandeau(p.voix[0], p.son);
     await moteur.jouer(p.son);
   }
-  for (const texte of p.voix) {
-    bandeau(texte, typeDe(texte));
-    await moteur.dire(texte);
+  for (const v of p.voix) {
+    bandeau(v.texte, typeDe(v.texte));
+    await moteur.dire(v.texte, v.clip);
   }
   $('annonce').hidden = true;
 }
@@ -443,6 +443,8 @@ function annoncer(lot) {
   file = file.then(() => traiterLot(lot)).catch(() => { $('fete').hidden = true; $('annonce').hidden = true; });
 }
 
+// Clips d'annonceur (voix.py) : absents → voix du navigateur.
+fetch('/voix/index.json', { cache: 'no-store' }).then(r => r.json()).then(moteur.chargerClips).catch(() => {});
 etatSon();
 charger();
 setInterval(charger, 5000);

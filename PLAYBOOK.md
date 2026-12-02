@@ -19,7 +19,7 @@
 
 | Heure | Jalon | Cerveaux | Commandes |
 |---|---|---|---|
-| **16h30** | écran géant allumé | Raji | `caffeinate -d python3 scripts/ecran/serveur.py` |
+| **16h30** | écran géant allumé : cliquer *Activer le son*, régler le volume de la TV (touche M = muet) | Raji | `caffeinate -d python3 scripts/ecran/serveur.py` |
 | **16h39** | sujet dévoilé | tous écoutent, [SUJET](01_CERVEAU_SUJET/00_Cerveau_SUJET.md) note | — |
 | 16h45-17h15 | cadrage, choix des défis, tâches | SUJET + Raji + DÉFIS | `/grill-me`, `domain-modeling`, `/sujet` |
 | **17h15** | chacun a une tâche | tous | `/tache` *mes tâches* puis *commencer* |

@@ -54,7 +54,9 @@ Pendant la nuit, la TV de la salle affiche l'avancement de toute l'équipe : tâ
 | ton cerveau dans le graphe | la moyenne des tâches de son pôle |
 | les alertes | tâche libre, membre sans tâche, cerveau sans responsable, branche en retard sur `main`… |
 
-PC de l'écran (Raji) : `caffeinate -d python3 scripts/ecran/serveur.py`. Pour voir l'écran avec des données fictives : ajoute `--demo`.
+**L'écran parle.** Chaque case cochée, push, fusion dans `main`, tâche finie, cerveau à 100 %, palier (25, 50, 75, 100 %) et jalon tenu est annoncé par un son et une voix (« Tom a poussé 3 commits sur sa branche », « Léa a fini la tâche 7 ») ; les objectifs ont droit à une musique et au plein écran. Seuls tes commits poussés comptent : ramener `main` avec `/sync` ne dit rien.
+
+PC de l'écran (Raji) : `caffeinate -d python3 scripts/ecran/serveur.py`, puis clic sur *Activer le son* (touche M = muet). Pour voir et entendre l'écran avec des données fictives : ajoute `--demo`.
 
 ## Comment c'est organisé
 

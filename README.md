@@ -54,7 +54,7 @@ Pendant la nuit, la TV de la salle affiche l'avancement de toute l'équipe : tâ
 | ton cerveau dans le graphe | la moyenne des tâches de son pôle |
 | les alertes | tâche libre, membre sans tâche, cerveau sans responsable, branche en retard sur `main`… |
 
-**L'écran parle.** Chaque case cochée, push, fusion dans `main`, tâche finie, cerveau à 100 %, palier (25, 50, 75, 100 %) et jalon tenu est annoncé par un son et une voix (« Tom a poussé 3 commits sur sa branche », « Léa a fini la tâche 7 ») ; les objectifs ont droit à une musique et au plein écran. Seuls tes commits poussés comptent : ramener `main` avec `/sync` ne dit rien.
+**L'écran parle.** Chaque case cochée, push, fusion dans `main`, tâche finie, cerveau à 100 %, palier (25, 50, 75, 100 %) et jalon tenu est annoncé par un son et une voix (« Tom a poussé 3 commits sur sa branche », « Léa a fini la tâche 7 ») ; les objectifs ont droit à une musique et au plein écran. Seuls tes commits poussés comptent : ramener `main` avec `/sync` ne dit rien. La voix d'annonceur vient de clips HeyGen générés sur le PC de l'écran (`scripts/ecran/voix.py`, gardés hors git) ; si un clip manque, la voix du navigateur prend le relais.
 
 PC de l'écran (Raji) : `caffeinate -d python3 scripts/ecran/serveur.py`, puis clic sur *Activer le son* (touche M = muet). Pour voir et entendre l'écran avec des données fictives : ajoute `--demo`.
 

@@ -13,6 +13,7 @@
 | J-7 | vérifier qu'on peut faire une maquette Claude Design avec son compte | [DESIGN](02_CERVEAU_DESIGN/00_Cerveau_DESIGN.md) |
 | dès publication | lire les défis 2026, pré-sélection notée | [DÉFIS](06_CERVEAU_DEFIS/00_Cerveau_DEFIS.md) |
 | J-2 | choisir la stack avec `00_CERVEAU_MERE/04_Choix_de_stack.md` (la plus connue de l'équipe ; le sujet peut la faire changer), créer un projet vide et le déployer une fois | Raji + FRONT + BACK + INFRA |
+| J-1 | voix d'annonceur : `heygen auth login --oauth`, puis `python3 scripts/ecran/voix.py` une fois les 8 `/setup` faits (essai avant : `--demo`, puis `python3 scripts/ecran/serveur.py --demo`) | Raji |
 | J-0 | arriver au campus (2 rue Alphonse Colas, Lille) avant 16h39 : PC chargé, chargeur, `git pull` fait, Claude Code connecté ; Raji : `/setup` fait, `bash scripts/test-plan-push.sh` vert | les 8 |
 
 ## Pendant la nuit

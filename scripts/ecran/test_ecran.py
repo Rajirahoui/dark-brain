@@ -216,6 +216,29 @@ class TestEvenements(unittest.TestCase):
         self.assertEqual(du_type(calcul.evenements(avant, apres, T, set()), "case"),
                          [{"type": "case", "rang": 1, "texte": "Léa a coché : brancher la liste sur l'API", "cles": []}])
 
+    def test_case_etapes_au_texte_identique(self):
+        avant = src([iss(7, ["pole:front"], who=["lea99"])], [LEA], [(PLAN, "Issue: #7\n- [x] Step 5: Commit\n- [ ] Step 5: Commit\n")])
+        apres = src([iss(7, ["pole:front"], who=["lea99"])], [LEA], [(PLAN, "Issue: #7\n- [x] Step 5: Commit\n- [x] Step 5: Commit\n")])
+        self.assertEqual([e["texte"] for e in du_type(calcul.evenements(avant, apres, T, set()), "case")],
+                         ["Léa a coché : Step 5: Commit"])
+
+    def test_case_sans_markdown_coupee_au_mot(self):
+        etape = "**Step 4: GREEN** — `python3 -m unittest scripts/ecran/test_ecran.py` → `OK` puis on relance toute la suite"
+        avant = src([iss(7, ["pole:front"], who=["lea99"])], [LEA], [(PLAN, f"Issue: #7\n- [ ] {etape}\n")])
+        apres = src([iss(7, ["pole:front"], who=["lea99"])], [LEA], [(PLAN, f"Issue: #7\n- [x] {etape}\n")])
+        texte = du_type(calcul.evenements(avant, apres, T, set()), "case")[0]["texte"]
+        self.assertNotIn("*", texte)
+        self.assertNotIn("`", texte)
+        detail = texte.split(" : ", 1)[1]
+        self.assertTrue(detail.endswith("…") and len(detail) <= 81)
+        self.assertIn(detail[:-1].split(" ")[-1], etape.replace("`", "").replace("*", "").split(" "))
+
+    def test_tache_finie_raison_vide_ou_doublon(self):
+        avant = src([iss(7, ["pole:front"], who=["lea99"], title="écran")], [LEA])
+        for raison in (None, "DUPLICATE"):
+            apres = src([iss(7, ["pole:front"], state="CLOSED", reason=raison, who=["lea99"], title="écran")], [LEA])
+            self.assertEqual(len(du_type(calcul.evenements(avant, apres, T, set()), "tache")), 1, raison)
+
     def test_case_deux_assignes(self):
         avant = src([iss(7, ["pole:front"], who=["lea99", "tom7"])], [LEA, TOM], [(PLAN, "Issue: #7\n- [ ] a\n")])
         apres = src([iss(7, ["pole:front"], who=["lea99", "tom7"])], [LEA, TOM], [(PLAN, "Issue: #7\n- [x] a\n")])

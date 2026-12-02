@@ -394,20 +394,21 @@ function etatSon() {
   $('son-etat').textContent = texte;
   $('son-etat').hidden = !texte;
 }
+// Un seul onglet parle : le dernier où l'on clique « Activer le son » prend le son ; les autres se taisent
+// mais continuent d'afficher. Un onglet ouvert puis refermé sans clic ne coupe donc jamais la TV.
+const canal = 'BroadcastChannel' in window ? new BroadcastChannel('ecran-sons') : null;
+if (canal) canal.onmessage = () => { cede = true; moteur.muet = true; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); etatSon(); };
 $('activer').addEventListener('click', () => {
   moteur.activer();
+  cede = false;
+  moteur.muet = false;
+  if (canal) canal.postMessage({ actif: Date.now() });
   $('activer').hidden = true;
   etatSon();
 });
 addEventListener('keydown', e => {
-  if ((e.key === 'm' || e.key === 'M') && !cede) { moteur.muet = !moteur.muet; etatSon(); }
+  if ((e.key === 'm' || e.key === 'M') && !cede) { moteur.basculerMuet(); etatSon(); }
 });
-// Un seul onglet parle : le dernier ouvert prend le son, les autres se taisent mais continuent d'afficher.
-if ('BroadcastChannel' in window) {
-  const canal = new BroadcastChannel('ecran-sons');
-  canal.onmessage = () => { cede = true; moteur.muet = true; etatSon(); };
-  canal.postMessage({ nouveau: Date.now() });
-}
 
 function bandeau(texte, type) {
   const a = $('annonce');

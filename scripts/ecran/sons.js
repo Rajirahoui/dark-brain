@@ -92,18 +92,31 @@ function creerMoteur() {
   // Dit le texte en français ; secours : la file avance même si `onend` ne vient jamais (aucune voix installée).
   moteur.dire = texte => new Promise(fin => {
     const limite = Math.max(4000, 90 * texte.length);
+    const parle = moteur.actif && !moteur.muet && typeof speechSynthesis !== 'undefined';
     let fait = false;
-    const finir = () => { if (!fait) { fait = true; fin(); } };
-    setTimeout(finir, limite);
-    if (!moteur.actif || moteur.muet || typeof speechSynthesis === 'undefined') return;
+    const finir = bloquee => {
+      if (fait) return;
+      fait = true;
+      if (bloquee && parle) speechSynthesis.cancel();  // sinon la phrase bloquée retarde toutes les suivantes
+      fin();
+    };
+    setTimeout(() => finir(true), limite);
+    if (!parle) return;
     const u = new SpeechSynthesisUtterance(texte);
     u.lang = 'fr-FR';
     const voix = speechSynthesis.getVoices();
     u.voice = voix.find(v => /thomas/i.test(v.name) && v.lang.startsWith('fr')) || voix.find(v => v.lang.startsWith('fr')) || null;
-    u.onend = finir;
-    u.onerror = finir;
+    u.onend = () => finir(false);
+    u.onerror = () => finir(false);
     speechSynthesis.speak(u);
   });
+
+  // Touche M : coupe aussi la phrase en cours.
+  moteur.basculerMuet = () => {
+    moteur.muet = !moteur.muet;
+    if (moteur.muet && typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+    return moteur.muet;
+  };
 
   return moteur;
 }

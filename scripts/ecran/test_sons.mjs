@@ -1,10 +1,39 @@
 // Tests de la file des annonces : node --test scripts/ecran/test_sons.mjs
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { nouveaux, planifier } = require('./sons.js');
+const { nouveaux, planifier, creerMoteur } = require('./sons.js');
+
+// Fausse synthèse vocale : compte les annulations, ne finit jamais d'elle-même.
+function fausseVoix() {
+  const etat = { annulations: 0 };
+  globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+  globalThis.speechSynthesis = { speak() {}, cancel() { etat.annulations++; }, getVoices() { return []; } };
+  return etat;
+}
+
+test('secours : une voix bloquée est annulée', async () => {
+  const etat = fausseVoix();
+  mock.timers.enable({ apis: ['setTimeout'] });
+  const moteur = creerMoteur();
+  moteur.actif = true;
+  const fini = moteur.dire('Léa a coché une étape');
+  mock.timers.tick(5000);
+  await fini;
+  mock.timers.reset();
+  assert.equal(etat.annulations, 1);
+});
+
+test('muet coupe la voix en cours', () => {
+  const etat = fausseVoix();
+  const moteur = creerMoteur();
+  moteur.actif = true;
+  assert.equal(moteur.basculerMuet(), true);
+  assert.equal(etat.annulations, 1);
+  assert.equal(moteur.basculerMuet(), false);
+});
 
 const RANGS = { jalon: 7, palier: 6, cerveau: 5, tache: 4, fusion: 3, push: 2, case: 1 };
 const ev = (id, type, texte = `${type} ${id}`) => ({ id, type, rang: RANGS[type], texte, cles: [] });

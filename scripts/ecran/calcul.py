@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
@@ -260,6 +261,14 @@ def _evt(type_: str, texte: str, cles: tuple = ()) -> dict:
     return {"type": type_, "rang": RANGS[type_], "texte": texte, "cles": list(cles)}
 
 
+def _lisible(texte: str, n: int = 80) -> str:
+    """Texte d'étape pour le bandeau et la voix : sans * ni `, coupé au mot avec « … »."""
+    t = re.sub(r"[*`]+", "", texte).strip()
+    if len(t) <= n:
+        return t
+    return t[:n].rsplit(" ", 1)[0].rstrip(" —-:,;") + "…"
+
+
 def _sujet(noms: list[str], singulier: str, pluriel: str) -> Optional[str]:
     """« Léa a coché », « Léa et Tom ont coché », « Léa, Tom et Sam ont coché »."""
     if not noms:
@@ -309,10 +318,15 @@ def evenements(avant: Optional[dict], apres: dict, maintenant: datetime, deja: s
 
     plans_avant = fusionner_plans(avant.get("plans", []))
     for chemin, texte in sorted(fusionner_plans(apres.get("plans", [])).items()):
-        deja_cochees = {t for c, t in liste_etapes(plans_avant.get(chemin, "")) if c}
+        # Multiensemble : deux étapes au même texte (« Step 5: Commit » à chaque tâche) comptent chacune.
+        restantes = Counter(t for c, t in liste_etapes(plans_avant.get(chemin, "")) if c)
         n = issue_du_plan(texte)
         qui = _sujet(noms_de(issues.get(n)), "a coché", "ont coché") or "Quelqu'un a coché"
-        out += [_evt("case", f"{qui} : {t[:80]}") for c, t in liste_etapes(texte) if c and t not in deja_cochees]
+        for c, t in liste_etapes(texte):
+            if c and restantes[t] > 0:
+                restantes[t] -= 1
+            elif c:
+                out.append(_evt("case", f"{qui} : {_lisible(t)}"))
 
     par_slug = {p["slug"]: p.get("prenom") or p["slug"] for p in apres.get("membres", []) if p.get("slug")}
     for branche, sujets in sorted(apres.get("commits", {}).items()):
@@ -328,8 +342,7 @@ def evenements(avant: Optional[dict], apres: dict, maintenant: datetime, deja: s
 
     ouvertes = {i["number"] for i in avant.get("issues", []) if i.get("state") == "OPEN"}
     for n, i in sorted(issues.items()):
-        if (est_tache(i) and i.get("state") == "CLOSED" and n in ouvertes
-                and i.get("stateReason", "") in ("COMPLETED", "")):
+        if est_tache(i) and i.get("state") == "CLOSED" and n in ouvertes:  # même règle que le % (hors NOT_PLANNED)
             qui = _sujet(noms_de(i), "a fini", "ont fini")
             titre = i.get("title", "")
             out.append(_evt("tache", f"{qui} la tâche {n}, {titre}" if qui else f"La tâche {n} est finie, {titre}"))

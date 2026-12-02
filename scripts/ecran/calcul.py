@@ -39,20 +39,22 @@ def lire_profil(texte: str) -> dict:
     return {k: champs.get(k) for k in ("prenom", "github", "cerveau")}
 
 
-def etapes(texte: str) -> tuple[int, int, list[str]]:
-    cochees, total, restantes, dans_code = 0, 0, [], False
+def liste_etapes(texte: str) -> list[tuple[bool, str]]:
+    """(cochée, texte) de chaque étape, dans l'ordre, hors blocs de code."""
+    out, dans_code = [], False
     for ligne in texte.splitlines():
         if CLOTURE.match(ligne):
             dans_code = not dans_code
             continue
         m = None if dans_code else ETAPE.match(ligne)
         if m:
-            total += 1
-            if m.group(1) == " ":
-                restantes.append(m.group(2).strip())
-            else:
-                cochees += 1
-    return cochees, total, restantes
+            out.append((m.group(1) != " ", m.group(2).strip()))
+    return out
+
+
+def etapes(texte: str) -> tuple[int, int, list[str]]:
+    l = liste_etapes(texte)
+    return sum(1 for c, _ in l if c), len(l), [t for c, t in l if not c]
 
 
 def issue_du_plan(texte: str) -> Optional[int]:
@@ -105,8 +107,13 @@ def _moyenne(taches: list[dict]) -> Optional[int]:
     return _arrondi(sum(t["pct"] for t in taches) / len(taches)) if taches else None
 
 
+def _prenoms(sources: dict) -> dict[str, str]:
+    """login GitHub → prénom du profil."""
+    return {p["github"]: p.get("prenom") or p["github"] for p in sources.get("membres", []) if p.get("github")}
+
+
 def _taches(sources: dict) -> list[dict]:
-    prenom = {p["github"]: p.get("prenom") or p["github"] for p in sources.get("membres", []) if p.get("github")}
+    prenom = _prenoms(sources)
     plans = fusionner_plans(sources.get("plans", []))
     par_issue: dict[int, list[str]] = {}
     for chemin in sorted(plans):
@@ -236,3 +243,111 @@ def construire(sources: dict, maintenant: datetime) -> dict:
                     "pct": _arrondi(t["pct"]), "etapes": t["etapes"]} for t in liste],
         "alertes": alertes(sources, maintenant),
     }
+
+
+# --- Événements : ce qui a changé entre deux collectes (sons, voix, bandeau) ---
+
+RANGS = {"jalon": 7, "palier": 6, "cerveau": 5, "tache": 4, "fusion": 3, "push": 2, "case": 1}
+PALIERS = (25, 50, 75, 100)
+JALONS = {  # nom → (heure limite, annonce) ; 23h, 3h, 7h, 7h45 restent des jugements humains
+    "taches": (JALON_TACHES, "Jalon tenu : chacun a sa tâche avant 17 h 15 !"),
+    "maquette": (JALON_MAQUETTE, "Jalon tenu : maquette validée avant 18 h !"),
+    "en-ligne": (JALON_EN_LIGNE, "Jalon tenu : appli en ligne avant 20 h !"),
+}
+
+
+def _evt(type_: str, texte: str, cles: tuple = ()) -> dict:
+    return {"type": type_, "rang": RANGS[type_], "texte": texte, "cles": list(cles)}
+
+
+def _sujet(noms: list[str], singulier: str, pluriel: str) -> Optional[str]:
+    """« Léa a coché », « Léa et Tom ont coché », « Léa, Tom et Sam ont coché »."""
+    if not noms:
+        return None
+    if len(noms) == 1:
+        return f"{noms[0]} {singulier}"
+    return f"{', '.join(noms[:-1])} et {noms[-1]} {pluriel}"
+
+
+def jalons_tenus(sources: dict) -> set[str]:
+    taches = [i for i in sources.get("issues", []) if est_tache(i)]
+
+    def fermee(pole: str, mot: str) -> bool:
+        return any(i.get("state") == "CLOSED" and pole in _labels(i) and mot in i.get("title", "").lower() for i in taches)
+
+    tenus = set()
+    membres = sources.get("membres", [])
+    occupes = {a["login"] for i in taches if i.get("state") == "OPEN" for a in i.get("assignees", [])}
+    if membres and all(p.get("github") in occupes for p in membres):
+        tenus.add("taches")
+    if fermee("pole:design", "maquette"):
+        tenus.add("maquette")
+    if fermee("pole:infra", "mise en ligne"):
+        tenus.add("en-ligne")
+    return tenus
+
+
+def deja_initial(sources: dict, maintenant: datetime) -> set[str]:
+    """Ce qui est déjà vrai au lancement du serveur : jamais (ré)annoncé."""
+    d = construire(sources, maintenant)
+    g = d["global"] or 0
+    deja = {f"palier:{p}" for p in PALIERS if p <= g}
+    deja |= {f"cerveau:{c['id']}" for c in d["cerveaux"] if c["id"] != "00" and c["pct"] == 100}
+    return deja | {f"jalon:{n}" for n in jalons_tenus(sources)}
+
+
+def evenements(avant: Optional[dict], apres: dict, maintenant: datetime, deja: set[str]) -> list[dict]:
+    """Événements entre deux collectes réussies, du plus important au moins important. Ne modifie pas `deja`."""
+    if avant is None:
+        return []
+    out: list[dict] = []
+    prenom = _prenoms(apres)
+    issues = {i["number"]: i for i in apres.get("issues", [])}
+
+    def noms_de(issue: Optional[dict]) -> list[str]:
+        return [prenom.get(a["login"], a["login"]) for a in (issue or {}).get("assignees", [])]
+
+    plans_avant = fusionner_plans(avant.get("plans", []))
+    for chemin, texte in sorted(fusionner_plans(apres.get("plans", [])).items()):
+        deja_cochees = {t for c, t in liste_etapes(plans_avant.get(chemin, "")) if c}
+        n = issue_du_plan(texte)
+        qui = _sujet(noms_de(issues.get(n)), "a coché", "ont coché") or "Quelqu'un a coché"
+        out += [_evt("case", f"{qui} : {t[:80]}") for c, t in liste_etapes(texte) if c and t not in deja_cochees]
+
+    par_slug = {p["slug"]: p.get("prenom") or p["slug"] for p in apres.get("membres", []) if p.get("slug")}
+    for branche, sujets in sorted(apres.get("commits", {}).items()):
+        n = sum(1 for s in sujets if not s.startswith("plan: avancement"))
+        if branche != "main" and n:
+            out.append(_evt("push", f"{par_slug.get(branche, branche)} a poussé {_pluriel(n, 'commit')} sur sa branche"))
+
+    fusionnees = {p["number"] for p in avant.get("prs", []) if p.get("mergedAt")}
+    for p in sorted(apres.get("prs", []), key=lambda p: p["number"]):
+        if p.get("mergedAt") and p["number"] not in fusionnees:
+            login = (p.get("author") or {}).get("login", "?")
+            out.append(_evt("fusion", f"{prenom.get(login, login)} a fusionné dans main"))
+
+    ouvertes = {i["number"] for i in avant.get("issues", []) if i.get("state") == "OPEN"}
+    for n, i in sorted(issues.items()):
+        if (est_tache(i) and i.get("state") == "CLOSED" and n in ouvertes
+                and i.get("stateReason", "") in ("COMPLETED", "")):
+            qui = _sujet(noms_de(i), "a fini", "ont fini")
+            titre = i.get("title", "")
+            out.append(_evt("tache", f"{qui} la tâche {n}, {titre}" if qui else f"La tâche {n} est finie, {titre}"))
+
+    d_avant, d_apres = construire(avant, maintenant), construire(apres, maintenant)
+    pct_avant = {c["id"]: c["pct"] for c in d_avant["cerveaux"]}
+    for c in d_apres["cerveaux"]:
+        cle = f"cerveau:{c['id']}"
+        if c["id"] != "00" and c["pct"] == 100 and pct_avant.get(c["id"]) != 100 and cle not in deja:
+            out.append(_evt("cerveau", f"Cerveau {c['nom']} terminé !", (cle,)))
+    franchis = [p for p in PALIERS
+                if (d_avant["global"] or 0) < p <= (d_apres["global"] or 0) and f"palier:{p}" not in deja]
+    if franchis:
+        out.append(_evt("palier", f"Le projet est à {franchis[-1]} % !", tuple(f"palier:{p}" for p in franchis)))
+
+    tenus = jalons_tenus(apres)
+    for nom, (heure, texte) in JALONS.items():
+        if nom in tenus and f"jalon:{nom}" not in deja and maintenant < heure:
+            out.append(_evt("jalon", texte, (f"jalon:{nom}",)))
+
+    return sorted(out, key=lambda e: -e["rang"])

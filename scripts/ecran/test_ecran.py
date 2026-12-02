@@ -27,13 +27,16 @@ def iss(n, labels, state="OPEN", reason="", who=(), title="t", created="2026-12-
             "createdAt": created}
 
 
-def src(issues=(), membres=(), plans=(), prs=(), retards=None):
+def src(issues=(), membres=(), plans=(), prs=(), retards=None, commits=None):
     return {"membres": list(membres), "issues": list(issues), "prs": list(prs),
-            "retards": retards or {}, "plans": list(plans)}
+            "retards": retards or {}, "plans": list(plans), "commits": commits or {}}
 
 
-def profil(prenom, github, cerveau):
-    return {"prenom": prenom, "github": github, "cerveau": cerveau}
+def profil(prenom, github, cerveau, slug=None):
+    p = {"prenom": prenom, "github": github, "cerveau": cerveau}
+    if slug:
+        p["slug"] = slug
+    return p
 
 
 def cerveau(data, id_):
@@ -190,6 +193,104 @@ class TestAlertes(unittest.TestCase):
 
     def test_construire_contient_les_alertes(self):
         self.assertIn("cerveau 00 MÈRE sans responsable", calcul.construire(src(), T)["alertes"])
+
+
+def du_type(evts, type_):
+    return [e for e in evts if e["type"] == type_]
+
+
+LEA = profil("Léa", "lea99", "03_CERVEAU_FRONT", slug="lea")
+TOM = profil("Tom", "tom7", "04_CERVEAU_BACK", slug="tom")
+RAJI = profil("Raji", "raji1", "00_CERVEAU_MERE", slug="rajirahoui")
+PLAN = "docs/superpowers/plans/2026-12-03-7-ecran.md"
+
+
+class TestEvenements(unittest.TestCase):
+    def test_premiere_collecte_rien(self):
+        self.assertEqual(calcul.evenements(None, src(), T, set()), [])
+
+    def test_case_cochee(self):
+        avant = src([iss(7, ["pole:front"], who=["lea99"])], [LEA], [(PLAN, "Issue: #7\n- [ ] brancher la liste sur l'API\n")])
+        apres = src([iss(7, ["pole:front"], who=["lea99"])], [LEA], [(PLAN, "Issue: #7\n- [x] brancher la liste sur l'API\n")])
+        self.assertEqual(du_type(calcul.evenements(avant, apres, T, set()), "case"),
+                         [{"type": "case", "rang": 1, "texte": "Léa a coché : brancher la liste sur l'API", "cles": []}])
+
+    def test_case_deux_assignes(self):
+        avant = src([iss(7, ["pole:front"], who=["lea99", "tom7"])], [LEA, TOM], [(PLAN, "Issue: #7\n- [ ] a\n")])
+        apres = src([iss(7, ["pole:front"], who=["lea99", "tom7"])], [LEA, TOM], [(PLAN, "Issue: #7\n- [x] a\n")])
+        texte = du_type(calcul.evenements(avant, apres, T, set()), "case")[0]["texte"]
+        self.assertTrue(texte.startswith("Léa et Tom ont coché : "))
+
+    def test_push_ignore_les_plans(self):
+        avant = src(membres=[TOM])
+        deux = src(membres=[TOM], commits={"tom": ["feat: x", "plan: avancement p", "fix: y"]})
+        self.assertEqual([e["texte"] for e in du_type(calcul.evenements(avant, deux, T, set()), "push")],
+                         ["Tom a poussé 2 commits sur sa branche"])
+        self.assertEqual(du_type(calcul.evenements(avant, src(membres=[TOM], commits={"tom": ["plan: avancement p"]}), T, set()), "push"), [])
+        self.assertEqual(du_type(calcul.evenements(avant, src(membres=[TOM], commits={"main": ["feat"]}), T, set()), "push"), [])
+
+    def test_fusion(self):
+        pr = {"number": 30, "state": "OPEN", "mergedAt": None, "author": {"login": "raji1"}, "headRefName": "rajirahoui", "title": "x"}
+        avant = src(membres=[RAJI], prs=[pr])
+        apres = src(membres=[RAJI], prs=[dict(pr, state="MERGED", mergedAt="2026-12-04T00:10:00Z")])
+        self.assertEqual([e["texte"] for e in du_type(calcul.evenements(avant, apres, T, set()), "fusion")],
+                         ["Raji a fusionné dans main"])
+
+    def test_tache_finie(self):
+        avant = src([iss(7, ["pole:front"], who=["lea99"], title="écran d'accueil")], [LEA])
+        finie = src([iss(7, ["pole:front"], state="CLOSED", reason="COMPLETED", who=["lea99"], title="écran d'accueil")], [LEA])
+        abandon = src([iss(7, ["pole:front"], state="CLOSED", reason="NOT_PLANNED", who=["lea99"], title="écran d'accueil")], [LEA])
+        self.assertEqual([e["texte"] for e in du_type(calcul.evenements(avant, finie, T, set()), "tache")],
+                         ["Léa a fini la tâche 7, écran d'accueil"])
+        self.assertEqual(du_type(calcul.evenements(avant, abandon, T, set()), "tache"), [])
+
+    def test_cerveau_100(self):
+        avant = src([iss(1, ["pole:front"])])
+        apres = src([iss(1, ["pole:front"], state="CLOSED", reason="COMPLETED")])
+        self.assertEqual(du_type(calcul.evenements(avant, apres, T, set()), "cerveau"),
+                         [{"type": "cerveau", "rang": 5, "texte": "Cerveau FRONT terminé !", "cles": ["cerveau:03"]}])
+        self.assertEqual(du_type(calcul.evenements(avant, apres, T, {"cerveau:03"}), "cerveau"), [])
+
+    def test_palier_le_plus_haut(self):
+        def taches(fermees):
+            return src([iss(n, ["pole:back"], state="CLOSED" if n <= fermees else "OPEN", reason="COMPLETED" if n <= fermees else "")
+                        for n in range(1, 6)])
+        self.assertEqual(du_type(calcul.evenements(taches(1), taches(4), T, set()), "palier"),
+                         [{"type": "palier", "rang": 6, "texte": "Le projet est à 75 % !",
+                           "cles": ["palier:25", "palier:50", "palier:75"]}])
+        self.assertEqual(du_type(calcul.evenements(taches(3), taches(2), T, set()), "palier"), [])
+        self.assertEqual(du_type(calcul.evenements(taches(2), taches(3), T, {"palier:50"}), "palier"), [])
+
+    def test_jalon_avant_l_heure(self):
+        avant = src([iss(1, ["pole:infra"], title="Mise en ligne : déployer une page vide")])
+        apres = src([iss(1, ["pole:infra"], state="CLOSED", reason="COMPLETED", title="Mise en ligne : déployer une page vide")])
+        self.assertEqual([e["texte"] for e in du_type(calcul.evenements(avant, apres, h(3, 19, 30), set()), "jalon")],
+                         ["Jalon tenu : appli en ligne avant 20 h !"])
+        self.assertEqual(du_type(calcul.evenements(avant, apres, h(3, 20, 5), set()), "jalon"), [])
+
+    def test_jalon_taches(self):
+        avant = src([iss(1, ["pole:front"]), iss(2, ["pole:back"])], [LEA, TOM])
+        apres = src([iss(1, ["pole:front"], who=["lea99"]), iss(2, ["pole:back"], who=["tom7"])], [LEA, TOM])
+        self.assertEqual([e["texte"] for e in du_type(calcul.evenements(avant, apres, h(3, 17), set()), "jalon")],
+                         ["Jalon tenu : chacun a sa tâche avant 17 h 15 !"])
+
+    def test_tri_par_rang(self):
+        pr = {"number": 30, "state": "OPEN", "mergedAt": None, "author": {"login": "lea99"}, "headRefName": "lea", "title": "x"}
+        avant = src([iss(7, ["pole:front"], who=["lea99"]), iss(8, ["pole:back"])], [LEA], prs=[pr])
+        apres = src([iss(7, ["pole:front"], state="CLOSED", reason="COMPLETED", who=["lea99"]), iss(8, ["pole:back"])], [LEA],
+                    prs=[dict(pr, state="MERGED", mergedAt="2026-12-04T00:10:00Z")])
+        evts = calcul.evenements(avant, apres, T, set())
+        rangs = [e["rang"] for e in evts]
+        self.assertEqual(rangs, sorted(rangs, reverse=True))
+        types = [e["type"] for e in evts]
+        self.assertLess(types.index("tache"), types.index("fusion"))
+
+    def test_deja_initial_couvre_ce_qui_est_vrai(self):
+        s = src([iss(1, ["pole:design"], state="CLOSED", reason="COMPLETED", title="Maquette des écrans clés"),
+                 iss(2, ["pole:back"], state="CLOSED", reason="COMPLETED"), iss(3, ["pole:back"]), iss(4, ["pole:back"])])
+        deja = calcul.deja_initial(s, T)
+        self.assertLessEqual({"palier:25", "palier:50", "cerveau:02", "jalon:maquette"}, deja)
+        self.assertNotIn("palier:75", deja)
 
 
 class TestServeur(unittest.TestCase):

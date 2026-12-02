@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -375,6 +376,117 @@ class TestServeur(unittest.TestCase):
         self.assertEqual((len(d["taches"]), len(d["cerveaux"])), (12, 8))
         for cle in ("global", "compte", "alertes"):
             self.assertIn(cle, d)
+
+
+def git(cwd, *args):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "init.defaultBranch=main", *args],
+                          cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+class TestSons(unittest.TestCase):
+    def depot(self):
+        """origin bare + clone ; lea a « feat: a » (tête T0) ; puis main reçoit « feat: autre », lea fusionne main,
+        ajoute « plan: avancement p » et « feat: b », pousse. Renvoie (clone, T0)."""
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        git(d, "init", "-q", "--bare", "origin.git")
+        git(d, "clone", "-q", "origin.git", "w")
+        w = os.path.join(d, "w")
+        n = [0]
+
+        def commit(msg):
+            n[0] += 1
+            with open(os.path.join(w, f"f{n[0]}.txt"), "w") as f:
+                f.write(msg)
+            git(w, "add", "-A")
+            git(w, "commit", "-qm", msg)
+
+        commit("init")
+        git(w, "push", "-q", "origin", "HEAD:main")
+        git(w, "switch", "-q", "-c", "lea")
+        commit("feat: a")
+        git(w, "push", "-q", "origin", "lea")
+        git(w, "fetch", "-q", "origin")
+        t0 = git(w, "rev-parse", "origin/lea")
+        git(w, "switch", "-q", "-c", "autre", "origin/main")
+        commit("feat: autre")
+        git(w, "push", "-q", "origin", "HEAD:main")
+        git(w, "switch", "-q", "lea")
+        git(w, "fetch", "-q", "origin")
+        git(w, "merge", "-q", "--no-edit", "origin/main")
+        commit("plan: avancement p")
+        commit("feat: b")
+        git(w, "push", "-q", "origin", "lea")
+        git(w, "fetch", "-q", "origin")
+        return w, t0
+
+    def test_tetes(self):
+        self.assertEqual(serveur.tetes("origin 1\norigin/HEAD aa\norigin/main bb\norigin/lea cc\n"),
+                         {"main": "bb", "lea": "cc"})
+
+    def test_nouveaux_commits_sans_main_ni_fusion(self):
+        w, t0 = self.depot()
+        self.assertEqual(serveur.nouveaux_commits(w, "lea", t0), ["feat: b", "plan: avancement p"])
+
+    def test_nouveaux_commits_tete_inconnue(self):
+        w, _ = self.depot()
+        self.assertEqual(serveur.nouveaux_commits(w, "lea", "0" * 40), serveur.nouveaux_commits(w, "lea", None))
+        self.assertEqual(serveur.nouveaux_commits(w, "lea", None), ["feat: b", "plan: avancement p", "feat: a"])
+
+    def test_ajouter_evenements_numerote_et_borne(self):
+        cache, m = {}, serveur.memoire_vide()
+        for i in range(60):
+            serveur.ajouter_evenements(cache, m, [{"type": "case", "rang": 1, "texte": str(i), "cles": [f"k{i}"]}])
+        self.assertEqual([e["id"] for e in cache["evenements"]], list(range(11, 61)))
+        self.assertEqual((m["id"], "k0" in m["deja"]), (60, True))
+
+    def test_premiere_collecte_initialise_deja(self):
+        s = src([iss(n, ["pole:back"], state="CLOSED" if n <= 3 else "OPEN", reason="COMPLETED" if n <= 3 else "")
+                 for n in range(1, 6)])
+        cache, m = {}, serveur.memoire_vide()
+        serveur.rafraichir(cache, lambda: s, T, memoire=m)
+        self.assertEqual(cache.get("evenements", []), [])
+        self.assertIn("palier:50", m["deja"])
+
+    def test_echec_entre_deux_collectes_sans_doublon(self):
+        ouverte = src([iss(7, ["pole:front"]), iss(8, ["pole:back"])])
+        fermee = src([iss(7, ["pole:front"], state="CLOSED", reason="COMPLETED"), iss(8, ["pole:back"])])
+
+        def panne():
+            raise RuntimeError("hors ligne")
+
+        cache, m = {}, serveur.memoire_vide()
+        with contextlib.redirect_stderr(io.StringIO()):
+            for collecteur in (lambda: ouverte, panne, lambda: fermee):
+                serveur.rafraichir(cache, collecteur, T, memoire=m)
+        apres3 = list(cache["evenements"])
+        self.assertEqual([e["type"] for e in apres3].count("tache"), 1)
+        serveur.rafraichir(cache, lambda: fermee, T, memoire=m)
+        self.assertEqual(cache["evenements"], apres3)
+
+    def test_cache_initial_session(self):
+        c = serveur.cache_initial(T)
+        self.assertEqual((c["session"], c["evenements"]), ("2026-12-04T01:00:00+01:00", []))
+
+    def test_evenement_demo_cycle(self):
+        self.assertEqual([serveur.evenement_demo(i)["type"] for i in range(8)],
+                         ["case", "push", "fusion", "tache", "cerveau", "palier", "jalon", "case"])
+
+    def test_serveur_sert_sons_js(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        for nom, texte in (("index.html", "<p>ok</p>"), ("sons.js", "var x = 1;")):
+            with open(os.path.join(d, nom), "w") as f:
+                f.write(texte)
+        srv = serveur.creer_serveur(0, {}, os.path.join(d, "index.html"))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{srv.server_address[1]}/sons.js") as r:
+                self.assertEqual(r.status, 200)
+                self.assertTrue(r.headers["Content-Type"].startswith("application/javascript"))
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
 
 if __name__ == "__main__":

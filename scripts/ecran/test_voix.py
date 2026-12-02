@@ -78,6 +78,11 @@ class TestVoix(unittest.TestCase):
             open(os.path.join(s, "heygen-tts.mjs"), "w").close()
         self.assertEqual(voix.trouver_tts(d), os.path.join(d, "0.8.145", "skills", "media-use", "audio", "scripts", "heygen-tts.mjs"))
 
+    def test_choisir_voix_fr(self):
+        sortie = "id1\tPierre\tEnglish\nid2\tAmélie\tFrench\nid3\tLuc\tfr-FR\n"
+        self.assertEqual(voix.choisir_voix_fr(sortie), "id2")
+        self.assertIsNone(voix.choisir_voix_fr("id1\tPierre\tEnglish\n"))
+
     def test_erreur_heygen_lisible(self):
         d = self.dossier()
         script = os.path.join(d, "faux.mjs")

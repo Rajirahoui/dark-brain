@@ -434,7 +434,7 @@ async function traiterLot(lot) {
   }
   for (const v of p.voix) {
     bandeau(v.texte, typeDe(v.texte));
-    await moteur.dire(v.texte, v.clip);
+    await Promise.all([moteur.dire(v.texte, v.clip), attendre(dureeBandeau(v.texte))]);
   }
   $('annonce').hidden = true;
 }

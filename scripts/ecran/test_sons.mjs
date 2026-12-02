@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { nouveaux, planifier, creerMoteur } = require('./sons.js');
+const { nouveaux, planifier, creerMoteur, dureeBandeau } = require('./sons.js');
 
 // Fausse synthèse vocale : compte les annulations, ne finit jamais d'elle-même.
 function fausseVoix() {
@@ -120,13 +120,18 @@ test('dire sans clip : voix du navigateur', () => {
   assert.equal(etat.paroles, 1);
 });
 
-test('clip en erreur : la file avance', async () => {
-  fausseVoix();
+test('clip en erreur : la voix du navigateur prend le relais', () => {
+  const etat = fausseVoix();
   const sons = fauxAudio();
   const moteur = creerMoteur();
   moteur.actif = true;
   moteur.chargerClips({ rafale: {} });
-  const fini = moteur.dire('… et 2 autres', 'rafale');
+  moteur.dire('… et 2 autres', 'rafale');
   sons[0].onerror();
-  await fini;
+  assert.equal(etat.paroles, 1);
+});
+
+test('bandeau : assez long pour être lu', () => {
+  assert.equal(dureeBandeau('court'), 2500);
+  assert.equal(dureeBandeau('x'.repeat(80)), 3600);
 });

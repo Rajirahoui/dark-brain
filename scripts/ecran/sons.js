@@ -49,6 +49,9 @@ const PARTITIONS = {
     [48, 0, 1, 'triangle', 0.2], [53, 1, 1, 'triangle', 0.2], [55, 2, 1, 'triangle', 0.2], [57, 3, 1, 'triangle', 0.2], [48, 4, 1.8, 'triangle', 0.22]],
 };
 
+// Un bandeau reste assez longtemps pour lire le détail, même si le clip est court.
+const dureeBandeau = texte => Math.max(2500, 45 * texte.length);
+
 const duree = partition => Math.max(...partition.map(([, t, d]) => t + d)) + 0.1;
 const attendre = ms => new Promise(fin => setTimeout(fin, ms));
 
@@ -98,7 +101,7 @@ function creerMoteur() {
     const limite = Math.max(4000, 90 * texte.length);
     const actif = moteur.actif && !moteur.muet;
     const avecClip = actif && !!clip && Object.prototype.hasOwnProperty.call(moteur.clips, clip) && typeof Audio !== 'undefined';
-    const parle = actif && !avecClip && typeof speechSynthesis !== 'undefined';
+    let parle = false;
     let fait = false;
     const finir = bloquee => {
       if (fait) return;
@@ -109,22 +112,28 @@ function creerMoteur() {
       fin();
     };
     setTimeout(() => finir(true), limite);
+    const parler = () => {
+      if (fait || !actif || typeof speechSynthesis === 'undefined') return;
+      parle = true;
+      const u = new SpeechSynthesisUtterance(texte);
+      u.lang = 'fr-FR';
+      const voix = speechSynthesis.getVoices();
+      u.voice = voix.find(v => /thomas/i.test(v.name) && v.lang.startsWith('fr')) || voix.find(v => v.lang.startsWith('fr')) || null;
+      u.onend = () => finir(false);
+      u.onerror = () => finir(false);
+      speechSynthesis.speak(u);
+    };
     if (avecClip) {
       const a = new Audio(`/voix/${clip}.mp3`);
       moteur.audio = a;
+      let repli = false;
+      const secours = () => { if (!repli) { repli = true; moteur.audio = null; parler(); } };  // clip illisible : voix du navigateur
       a.onended = () => finir(false);
-      a.onerror = () => finir(false);  // clip illisible : la file avance quand même
-      a.play().catch(() => finir(false));
+      a.onerror = secours;
+      a.play().catch(secours);
       return;
     }
-    if (!parle) return;
-    const u = new SpeechSynthesisUtterance(texte);
-    u.lang = 'fr-FR';
-    const voix = speechSynthesis.getVoices();
-    u.voice = voix.find(v => /thomas/i.test(v.name) && v.lang.startsWith('fr')) || voix.find(v => v.lang.startsWith('fr')) || null;
-    u.onend = () => finir(false);
-    u.onerror = () => finir(false);
-    speechSynthesis.speak(u);
+    parler();
   });
 
   // Touche M : coupe aussi la phrase en cours.
@@ -138,4 +147,4 @@ function creerMoteur() {
   return moteur;
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { OBJECTIFS, nouveaux, planifier, creerMoteur };
+if (typeof module !== 'undefined' && module.exports) module.exports = { OBJECTIFS, nouveaux, planifier, creerMoteur, dureeBandeau };

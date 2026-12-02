@@ -87,15 +87,35 @@ def trouver_tts(racine: str = "~/.claude/plugins/cache/hyperframes/hyperframes")
     return max(versions)[1] if versions else None
 
 
+def _erreur(sortie: str, code: int) -> RuntimeError:
+    if re.search(r"auth|api key|credential", sortie, re.I):
+        return RuntimeError("HeyGen non connecté : lance « heygen auth login --oauth »")
+    return RuntimeError(sortie.splitlines()[-1] if sortie else f"heygen-tts a échoué (code {code})")
+
+
+def lister_voix(script: str) -> str:
+    """Sortie de `heygen-tts.mjs --list` : une voix par ligne, « id<TAB>nom<TAB>langue »."""
+    r = subprocess.run(["node", script, "--list"], capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        raise _erreur(((r.stderr or "") + (r.stdout or "")).strip(), r.returncode)
+    return r.stdout
+
+
+def choisir_voix_fr(sortie: str) -> Optional[str]:
+    """Première voix française de la liste (sans choix, HeyGen prendrait une voix anglaise, variable)."""
+    for ligne in sortie.splitlines():
+        c = ligne.split("\t")
+        if len(c) > 2 and c[2].strip().lower().startswith("fr"):
+            return c[0].strip()
+    return None
+
+
 def synthese_heygen(script: str, voix: Optional[str]) -> Callable[[str, str], None]:
     def synthese(texte: str, chemin: str) -> None:
         cmd = ["node", script, texte, "-o", chemin, "--lang", "fr"] + (["--voice", voix] if voix else [])
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
         if r.returncode != 0:
-            sortie = ((r.stderr or "") + (r.stdout or "")).strip()
-            if re.search(r"auth|api key|credential", sortie, re.I):
-                raise RuntimeError("HeyGen non connecté : lance « heygen auth login --oauth »")
-            raise RuntimeError(sortie.splitlines()[-1] if sortie else f"heygen-tts a échoué (code {r.returncode})")
+            raise _erreur(((r.stderr or "") + (r.stdout or "")).strip(), r.returncode)
     return synthese
 
 
@@ -124,10 +144,14 @@ def main(argv: list[str]) -> int:
         print("HyperFrames introuvable : installe le plugin hyperframes dans Claude Code.", file=sys.stderr)
         return 1
     if a.lister:
-        r = subprocess.run(["node", script, "--list"], capture_output=True, text=True, timeout=120)
-        lignes = [l for l in r.stdout.splitlines() if len(l.split("\t")) > 2 and l.split("\t")[2].lower().startswith("fr")]
-        print("\n".join(lignes) if lignes else (r.stderr.strip() or "aucune voix française trouvée"))
-        return r.returncode
+        try:
+            sortie = lister_voix(script)
+        except RuntimeError as e:
+            print(f"voix : {e}", file=sys.stderr)
+            return 1
+        lignes = [l for l in sortie.splitlines() if len(l.split("\t")) > 2 and l.split("\t")[2].strip().lower().startswith("fr")]
+        print("\n".join(lignes) if lignes else "aucune voix française dans la liste HeyGen")
+        return 0
 
     os.makedirs(DOSSIER, exist_ok=True)
     chemin_choix = os.path.join(DOSSIER, "choix.json")
@@ -137,6 +161,18 @@ def main(argv: list[str]) -> int:
     if not voix and os.path.exists(chemin_choix):
         with open(chemin_choix, encoding="utf-8") as f:
             voix = json.load(f).get("voix")
+    if not voix:  # première fois : une voix française, retenue pour que tous les clips aient la même
+        try:
+            voix = choisir_voix_fr(lister_voix(script))
+        except RuntimeError as e:
+            print(f"voix : {e}", file=sys.stderr)
+            return 1
+        if not voix:
+            print("voix : aucune voix française dans la liste HeyGen ; choisis-en une sur heygen.com "
+                  "et relance avec --voix <id>", file=sys.stderr)
+            return 1
+        _ecrire(chemin_choix, {"voix": voix})
+        print(f"Voix française choisie : {voix} (changer : --voix <id>)")
 
     membres = _membres() + (DEMO if a.demo else [])
     tout = phrases(membres)

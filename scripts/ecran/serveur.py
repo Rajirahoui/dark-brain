@@ -101,12 +101,12 @@ def memoire_vide() -> dict:
     return {"sources": None, "deja": set(), "id": 0}
 
 
-def ajouter_evenements(cache: dict, memoire: dict, evts: list[dict]) -> None:
+def ajouter_evenements(cache: dict, memoire: dict, evts: list[dict], heure: str = "") -> None:
     nouveaux = []
     for e in evts:
         memoire["id"] += 1
         memoire["deja"].update(e.get("cles", []))
-        nouveaux.append({**e, "id": memoire["id"]})
+        nouveaux.append({**e, "id": memoire["id"], "heure": heure})  # heure : pour le fil « en direct »
     if nouveaux:
         cache["evenements"] = (cache.get("evenements", []) + nouveaux)[-50:]
 
@@ -134,7 +134,7 @@ def rafraichir(cache: dict, collecteur: Callable[[], dict], maintenant: datetime
         return
     cache.update(donnees, maj=maintenant.isoformat(timespec="seconds"), erreur=None)
     memoire["deja"] = deja
-    ajouter_evenements(cache, memoire, evts)
+    ajouter_evenements(cache, memoire, evts, maintenant.strftime("%H:%M"))
     memoire["sources"] = sources
 
 
@@ -205,7 +205,7 @@ def main(argv: list[str]) -> None:
         while True:
             if a.demo:  # données fixes + un événement factice de chaque type à tour de rôle
                 rafraichir(cache, collecteur, maintenant(), calculer)
-                ajouter_evenements(cache, memoire, [evenement_demo(n)])
+                ajouter_evenements(cache, memoire, [evenement_demo(n)], maintenant().strftime("%H:%M"))
                 n += 1
             else:
                 rafraichir(cache, collecteur, maintenant(), calculer, memoire)

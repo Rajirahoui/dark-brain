@@ -488,6 +488,17 @@ class TestSons(unittest.TestCase):
         self.assertEqual([e["id"] for e in cache["evenements"]], list(range(11, 61)))
         self.assertEqual((m["id"], "k0" in m["deja"]), (60, True))
 
+    def test_ajouter_evenements_heure(self):
+        cache, m = {}, serveur.memoire_vide()
+        serveur.ajouter_evenements(cache, m, [{"type": "case", "rang": 1, "texte": "x", "cles": []}], heure="01:18")
+        self.assertEqual(cache["evenements"][0]["heure"], "01:18")
+        ouverte = src([iss(7, ["pole:front"]), iss(8, ["pole:back"])])
+        fermee = src([iss(7, ["pole:front"], state="CLOSED", reason="COMPLETED"), iss(8, ["pole:back"])])
+        cache, m = {}, serveur.memoire_vide()
+        serveur.rafraichir(cache, lambda: ouverte, T, memoire=m)
+        serveur.rafraichir(cache, lambda: fermee, T, memoire=m)
+        self.assertEqual({e["heure"] for e in cache["evenements"]}, {"01:00"})
+
     def test_premiere_collecte_initialise_deja(self):
         s = src([iss(n, ["pole:back"], state="CLOSED" if n <= 3 else "OPEN", reason="COMPLETED" if n <= 3 else "")
                  for n in range(1, 6)])

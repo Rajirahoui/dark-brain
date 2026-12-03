@@ -2,7 +2,7 @@
 
 Issue: #20
 
-- [ ] Fixer avec Mohammed-Amine (#18) les grades, le Mythique et leur ordre
+- [x] Fixer les grades, le Mythique et leur ordre : ceux de `main` (`src/lib/donnees/inventions.ts`)
 - [x] Test rouge puis vert : poids d'une invention à partir de impact, année, grade
 - [x] Test rouge puis vert : cotes de la course (poids normalisés, somme = 1, affichables avant la mise)
 - [x] Test rouge puis vert : tirage pondéré avec graine fixe (même graine → même gagnant)

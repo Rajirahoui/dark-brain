@@ -8,4 +8,4 @@ Issue: #26
 - [x] Coder la détection du poids des pages, des algorithmes et des chaînes
 - [x] Sortir sévérité, catégorie, fichier:ligne, occurrences et gain estimé (Ko, requêtes, rendus)
 - [x] Calculer le score /100 et la note A–E, reproductibles
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

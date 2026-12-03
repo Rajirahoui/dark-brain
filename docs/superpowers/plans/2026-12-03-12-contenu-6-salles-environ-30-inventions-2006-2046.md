@@ -2,9 +2,9 @@
 
 Issue: #12
 
-- [ ] Choisir les 6 salles et leur texte d'accueil
-- [ ] Rédiger 28 inventions (titre, année, salle, impact 1 à 4, texte court accessible)
-- [ ] Ajouter les 2 cartes Mythiques (Claude, CGI)
-- [ ] Vérifier les années et l'équilibre des grades par salle
+- [x] Choisir les 6 salles et leur texte d'accueil
+- [x] Rédiger 28 inventions (titre, année, salle, impact 1 à 4, texte court accessible)
+- [x] Ajouter les 2 cartes Mythiques (Claude, CGI)
+- [x] Vérifier les années et l'équilibre des grades par salle
 - [ ] Poser les JSON dans `app/src/lib/donnees/` dès que `main` existe
 - [ ] Livrer : /sync livrer

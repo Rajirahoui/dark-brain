@@ -7,4 +7,4 @@ Issue: #30
 - [x] Corriger : police inutile, jeux qui envoient trop de données (tests d'abord)
 - [x] Mesurer l'état après dans les mêmes conditions
 - [x] Écrire le tableau avant/après dans le README
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

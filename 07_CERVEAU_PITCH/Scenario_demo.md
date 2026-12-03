@@ -24,10 +24,10 @@
 ## Passage MCP (« IA qu'à demander »), 20 s en pitch, 2 min devant le jury du défi
 1. Dans Claude Code : « Cherche dans le musée les inventions sur la Lune. » → `chercher_invention` renvoie le retour sur la Lune (2028) et la base lunaire (2040).
 2. « Montre-moi la fiche de la base lunaire. » → `consulter_fiche`.
-3. **Effet waouh :** « Compose-moi une visite de 10 min sur le climat pour un collégien. » → `composer_visite` crée la visite et renvoie un lien : on l'ouvre dans le navigateur. *Demande #27.*
+3. **Effet waouh :** « Compose-moi une visite de 10 min sur le climat pour un collégien. » → `composer_visite` crée la visite et renvoie un lien : on l'ouvre dans le navigateur.
 4. **Sécurité, en une phrase :** retirer le jeton et redemander une visite → refus. « Écrire dans le musée demande un jeton ; chaque proposition est modérée ; ce qu'écrit un visiteur est donné à l'IA comme une donnée, jamais comme une instruction. »
 
-Si #27 n'est pas en ligne : montrer les étapes 1 et 2, puis expliquer l'étape 3 avec une capture. Ne pas improviser une écriture qui n'existe pas.
+Si l'écriture ne marche pas en ligne (clé Supabase ou jeton absents du `.env` du VPS) : montrer les étapes 1 et 2, puis expliquer l'étape 3 avec une capture. Ne pas improviser une écriture qui n'existe pas.
 
 ## Passage GreenSkill, 15 s en pitch, 2 min devant le jury du défi
 1. Taper `/greenskill-analyser` dans Claude Code, sur le repo de l'appli.

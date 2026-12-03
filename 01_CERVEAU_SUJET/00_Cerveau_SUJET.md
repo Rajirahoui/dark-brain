@@ -24,3 +24,4 @@ Transformer le sujet national en **un périmètre faisable en une nuit** : qui e
 
 ## Fichiers
 - [Recette : analyse du sujet](Recette_analyse_du_sujet.md)
+- [Glossaire et périmètre](GLOSSAIRE.md)

@@ -7,5 +7,5 @@ Issue: #26
 - [x] Coder la détection des appels réseau en boucle et des re-rendus React
 - [x] Coder la détection du poids des pages, des algorithmes et des chaînes
 - [x] Sortir sévérité, catégorie, fichier:ligne, occurrences et gain estimé (Ko, requêtes, rendus)
-- [ ] Calculer le score /100 et la note A–E, reproductibles
+- [x] Calculer le score /100 et la note A–E, reproductibles
 - [ ] Livrer : /sync livrer

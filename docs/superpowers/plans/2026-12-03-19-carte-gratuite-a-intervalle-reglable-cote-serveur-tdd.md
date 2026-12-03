@@ -7,4 +7,4 @@ Issue: #19
 - [x] Test rouge puis vert sur la base de test : deux tirages dans l'intervalle → le second est refusé
 - [x] Test rouge puis vert : après l'intervalle, le tirage repasse ; la carte arrive dans la collection
 - [x] Intervalle en config (1 min en démo, 24 h sinon) et Server Function `tirerCarteGratuite()` pour le joueur connecté
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

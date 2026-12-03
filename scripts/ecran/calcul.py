@@ -40,6 +40,11 @@ def lire_profil(texte: str) -> dict:
     return {k: champs.get(k) for k in ("prenom", "github", "cerveau")}
 
 
+def cerveaux_du_profil(p: dict) -> list[str]:
+    """`cerveau: 03_CERVEAU_FRONT, 02_CERVEAU_DESIGN` : un membre peut tenir plusieurs lobes."""
+    return [c.strip() for c in (p.get("cerveau") or "").split(",") if c.strip()]
+
+
 def liste_etapes(texte: str) -> list[tuple[bool, str]]:
     """(cochée, texte) de chaque étape, dans l'ordre, hors blocs de code."""
     out, dans_code = [], False
@@ -164,7 +169,7 @@ def alertes(sources: dict, maintenant: datetime) -> list[str]:
         out += [f"{nom(p)} : aucune tâche en cours" for p in membres if nom(p) not in occupes]
 
     for id_, nom_cerveau, dossier in CERVEAUX:
-        qui = [nom(p) for p in membres if p.get("cerveau") == dossier]
+        qui = [nom(p) for p in membres if dossier in cerveaux_du_profil(p)]
         if not qui:
             out.append(f"cerveau {id_} {nom_cerveau} sans responsable")
         elif len(qui) > 1:
@@ -207,7 +212,8 @@ def construire(sources: dict, maintenant: datetime) -> dict:
     taches = _taches(sources)
     resp: dict = {}
     for p in sources.get("membres", []):
-        resp.setdefault(p.get("cerveau"), p.get("prenom") or p.get("github"))
+        for c in cerveaux_du_profil(p):
+            resp.setdefault(c, p.get("prenom") or p.get("github"))
     cerveaux = []
     for id_, nom, dossier in CERVEAUX:
         siennes = taches if id_ == "00" else [t for t in taches if id_ in t["cerveaux"]]

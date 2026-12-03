@@ -3,7 +3,7 @@
 Issue: #34
 
 - [x] Préférences d'accessibilité (taille du texte, espacement, contraste renforcé, lecture épurée) et leur sauvegarde dans `src/components/a11y/` (testé)
-- [ ] Styles des modes, appliqués à toute la page, contrastes AA vérifiés
+- [x] Styles des modes, appliqués à toute la page, contrastes AA vérifiés
 - [ ] Panneau d'accessibilité utilisable au clavier et lien « Aller au contenu » (testé)
 - [ ] Lecture à voix haute du contenu (Web Speech), avec repli si le navigateur ne la gère pas (testé)
 - [ ] Brancher le panneau et le lien d'évitement dans la mise en page commune (#15) avec Lucien

@@ -8,4 +8,4 @@ Issue: #27
 - [x] Brancher les 2 tools dans `serveur.ts`, l'origine du lien dans `route.ts`
 - [x] Page `/visites/<id>` (Suspense, lecture serveur)
 - [x] Build, lint, tests, démo en local avec jeton
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

@@ -23,30 +23,37 @@ Règle : celle qui se branche sur `Rajirahoui/Nuit-de-l-info-2026` (cloné dans 
 5. Après chaque fusion sur `main` : vérifier que le déploiement passe ; s'il casse, `revert` de la PR fautive tout de suite.
 6. Avant 7h : dépôt sur le « site pérenne » selon les consignes de l'organisation (voir `00_CERVEAU_MERE/01_Regles_NDLI.md`).
 
-## Le flux en place (Git → CI → pré-prod → prod)
+## Le flux en place (Git → CI → pré-prod → prod), sur le VPS
 
+Décision du 3 décembre : on quitte Vercel, l'appli tourne sur le VPS (Docker, PR #10 de Frizx).
+
+```text
+branche <prénom> ──PR──▶ CI « Lint + tests » + « Build » + « Image Docker » ──▶ fusion sur main
+   ──CI verte──▶ pré-prod  https://preprod.ndli.maxdevtech.fr   (automatique)
+   ──bouton « Run workflow » prod──▶ prod  https://ndli.maxdevtech.fr   (à la main, version validée en pré-prod)
 ```
-branche <prénom> ──PR──▶ CI « Lint + tests » + « Build »  ──┐
-                         Preview Vercel (pré-prod de la PR) ─┴─▶ fusion sur main ──▶ prod Vercel
-                                                                       └──▶ (PR #10) pré-prod VPS
-```
 
-1. **Branche** : chacun pousse sur la sienne ; la CI ne tourne pas sur un simple push de branche, seulement via la PR.
-2. **PR vers `main`** : le modèle de PR demande la tâche (`Closes Rajirahoui/dark-brain#<n>`) et la vérification sur la pré-prod.
-3. **CI** (`.github/workflows/tests.yml`) : `Lint + tests` (couverture LCOV pour SonarCloud) et `Build` en parallèle, Node lu dans `.nvmrc` (22). Un nouveau push annule le run précédent de la même PR.
-4. **Pré-prod de la PR** : Vercel publie une URL Preview `nuit-de-l-info-2026-git-<branche>-rajirahouis-projects.vercel.app` dans la PR. On y clique le parcours avant de fusionner. Variables d'environnement **Preview** séparées de **Production** dans Vercel.
-5. **Fusion** : seulement CI verte + Quality Gate verte (#7). Chacun fusionne sa PR après `/sync`.
-6. **Prod** : chaque fusion sur `main` redéploie https://nuit-de-l-info-2026.vercel.app. Vérifier le déploiement dans la PR fusionnée.
+1. **Branche** : chacun pousse sur la sienne. La CI ne tourne pas sur un simple push de branche, seulement via la PR.
+2. **PR vers `main`** : le modèle de PR demande la tâche (`Closes Rajirahoui/dark-brain#<n>`).
+3. **CI** (`.github/workflows/tests.yml`) : `Lint + tests` (couverture LCOV pour SonarCloud), `Build`, et `Image Docker` (la même image que sur le VPS) en parallèle. Node est lu dans `.nvmrc` (22). Un nouveau push annule le run précédent de la même PR.
+4. **Fusion** : seulement avec une CI verte et la Quality Gate verte (#7). Chacun fusionne sa PR après `/sync`.
+5. **Pré-prod** (`.github/workflows/deploiement.yml`) : après la CI verte sur `main`, le workflow lance `scripts/deployer.sh preprod` par SSH. Le script met `~/preprod` sur le commit, reconstruit l'image et attend que le conteneur soit sain. Le workflow vérifie ensuite que l'URL répond 200. On y clique le parcours.
+6. **Prod** : onglet Actions → `Déploiement` → « Run workflow » → `prod`, version vide. La prod reprend exactement le commit de la pré-prod.
 
-**Pré-prod VPS (PR #10, Frizx)** : image Docker `standalone` ; `preprod.ndli.maxdevtech.fr` suit `main`, `ndli.maxdevtech.fr` est promue à la main. À trancher par le responsable INFRA avec Raji : quelle URL est **la** prod rendue au jury (une seule dans l'issue « Sujet NDLI 2026 »).
+Garde-fous du script : il ne déploie que des commits déjà sur `main`, un seul déploiement à la fois par environnement, et il remet l'ancienne version si le nouveau conteneur n'est pas sain.
 
 ### Revenir en arrière (2 minutes)
-- **Vercel** : Deployments → dernier déploiement Production sain → « Promote to Production » (instantané, sans rebuild).
-- **Puis dans Git** : sur la PR fautive, bouton « Revert » → PR de revert → CI verte → fusion. Jamais de force-push sur `main`.
+- **Prod** : « Run workflow » → `prod` avec, en `version`, le commit précédent (il est visible dans le résumé du dernier déploiement).
+- **Puis dans Git** : sur la PR fautive, bouton « Revert » → PR de revert → CI verte → fusion. Elle repart seule en pré-prod. Jamais de force-push sur `main`.
 
-### Réglages réservés à Raji (propriétaire)
-- Vercel → Settings → Deployment Protection : les Previews répondent 401 (Vercel Authentication). Pour que l'équipe et Claude (MCP) les ouvrent : désactiver pour les Previews, ou créer un lien « Shareable Link » / un jeton « Protection Bypass for Automation ».
-- GitHub → Settings → Branches → `main` : PR obligatoire, checks obligatoires `Lint + tests` et `Build` (+ Quality Gate SonarCloud de #7), pas de force-push.
+### Réglages à faire une fois
+- **Frizx (VPS)** : une clé SSH dédiée au déploiement pour l'utilisateur `ndli`. Les clones `~/preprod` et `~/prod` restent en place. Ne plus lancer de `git pull` ni de cron sur ces clones : le workflow les met sur un commit précis.
+- **Raji (repo)** :
+  - Secrets `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`.
+  - Environnements GitHub `preprod` et `prod`, avec une relecture obligatoire sur `prod`.
+  - Protection de `main` : PR obligatoire, checks `Lint + tests`, `Build` et `Image Docker` obligatoires (avec la Quality Gate de #7).
+  - Déconnecter le projet Vercel du repo.
+- **`.env` de chaque clone (sur le serveur seulement)** : les clés Supabase, `ANTHROPIC_API_KEY` ou `AI_GATEWAY_API_KEY` (le jeton OIDC de Vercel n'existe plus hors Vercel), et `MCP_JETON`.
 
 ## Pièges
 - Déployer pour la première fois à 7h.

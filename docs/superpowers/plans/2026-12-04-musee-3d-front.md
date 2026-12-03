@@ -140,7 +140,7 @@ export type Photo = { fichier: string; auteur: string; licence: string; source: 
 - [ ] **Step 5 :** `src/app/page.tsx` construit le plan avec `planDuMusee` dès que la tâche 3 a fusionné. Avant, il passe un plan vide (`cadres: []`, `objets: []` dans chaque zone) et les zones lisent `contenu-maquette.ts`.
 - [ ] **Step 6 :** `npm run dev`. Vérifier sur `/` :
   - les 8 zones ;
-  - la console affiche `[musee] modèles chargés : 41, en échec : 0` ;
+  - la console affiche `[musee] modèles chargés : 45, en échec : 0` (44 modèles et le HDRI) ;
   - un clic sur un tableau ouvre une page.
 
   Puis `npm run lint && npm run build` (attendu : OK).

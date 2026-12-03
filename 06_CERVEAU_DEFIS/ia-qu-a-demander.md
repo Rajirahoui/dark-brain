@@ -1,0 +1,32 @@
+# Défi : IA qu'à demander
+
+> Cerveau [DÉFIS](00_Cerveau_DEFIS.md). Copié par `/sujet` en `ia-qu-a-demander.md`.
+
+- **Partenaire :** Cyberg
+- **Lien :** https://www.nuitdelinfo.com/defis/01a21d6c-59ac-7989-829e-9b1e89e6bf0b
+- **Propriétaire :** à définir : responsable `06_CERVEAU_DEFIS` (aucun profil encore), via #42
+- **Label des tâches :** `defi:ia-qu-a-demander`
+- **Objectif :** gagner (un seul lauréat, 17 équipes inscrites).
+
+## Ce qui est demandé
+Un serveur MCP branché sur le vrai site du musée, pas une démo à part, pour qu'un assistant IA puisse chercher, consulter et agir. Nos tools : chercher une invention, consulter une fiche, proposer une invention (modérée), composer une visite. Démo : une visite composée en direct dans Claude.
+
+## Modalités de rendu (exactes)
+- **Format :** serveur MCP avec au moins 3 tools réellement reliés au site, dont au moins un qui agit ; noms et descriptions clairs ; README pour brancher un client. Bonus : en ligne (HTTP), sécurité, usage original.
+- **Où déposer :** non précisé sur la page, à vérifier sur le site dès 18h.
+- **Heure limite :** non précisée, au plus tard le gel de 7h45.
+
+## Critères du jury
+- Intégration au site
+- Utilité des tools
+- Sécurité (authentification, validation, confirmation avant action, protection contre l'injection de prompt)
+- Effet « waouh » de la démo
+
+## Tâches
+- #25 MCP en HTTP : tools chercher et consulter (TDD)
+- #27 MCP actions : proposer une invention + composer une visite
+- #28 MCP sécurité + README client
+- #42 Fiches défis à jour + dépôt de chaque défi
+
+## Rendu
+- [ ] Fait selon les modalités, à <heure>, par <pseudo>.

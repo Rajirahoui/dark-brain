@@ -12,6 +12,11 @@
 
 ## Décisions (contestables dans l'issue concernée, pas dans le code)
 
+> **Mise à jour 01h (socle en cours, PR #54 fusionnée, #58 en revue) :**
+> - Le moteur et les zones sont en JavaScript (portage fidèle de la maquette), typés à la frontière par `moteur/demarrer.d.ts`. Chaque zone exporte `construire(a)` : `a` contient le moteur commun (`hang`, `wall`, `model`, `markClick`, `M`, `scene`, `inv`, registres d'obstacles…) ; la ligne `const { … } = a;` en tête de chaque zone liste ce qu'elle utilise.
+> - L'accueil garde la navigation commune (#50) : le musée remplit l'écran sous l'en-tête, la section « Visiter sans 3D » (contenu de l'accueil précédent) est en dessous.
+> - Tant que les zones ne lisent pas le plan, un clic mène vers les pages de l'appli par une table provisoire (`lienPour` dans le moteur).
+
 - **D1. Salles ↔ zones 3D.** La maquette a 4 galeries ; l'appli a 6 salles. Santé → aile Santé ; Espace → aile Espace ; Numérique → galerie « Communication & Fabrication » ; Climat → galerie « Climat & Mobilité » ; Société → atrium ; Sport → boutique Decathlon. Chaque zone prend le nom de sa salle.
 - **D2. Places de cadres.** `atrium 5 · sante 6 · espace 6 · numerique 7 · climat 7 · boutique 5 · defis 5 · jeu 0`. Une zone se remplit avec les inventions de sa salle triées par année, puis le cartel de la salle (nom + accroche) s'il reste une place. Le surplus n'est pas accroché mais reste dans la vue liste.
 - **D3. Objets cliquables → pages existantes.** Vélos → `/boutique/342976` ; bac de chaussettes → `/boutique/300219` ; autres articles de la boutique → `/boutique` ; table de course et croupiers → `/casino/course` ; table de blackjack → `/casino/blackjack` ; machines à sous → `/casino/jackpot` ; table de poker → `/casino/bluff` ; roulette géante et Roue du Temps → `/casino/roue` (route créée par #36) ; bouton « Ma collection » → `/casino/collection`.
@@ -22,7 +27,7 @@
 
 - Next.js 16.5 : lire `node_modules/next/dist/docs/` avant d'écrire du code Next (règle de l'`AGENTS.md` de l'appli). Le moteur ne tourne que dans le navigateur : import dynamique dans un `useEffect`, jamais au rendu serveur.
 - `three` et `@types/three` en version exacte `0.170.0` (celle de la maquette).
-- Un fichier = un propriétaire : celui de la tâche du tableau « Fichiers ». Une PR par tâche vers `main` de l'appli, corps `Closes Rajirahoui/dark-brain#<n>`.
+- Un fichier = un propriétaire : celui de la tâche du tableau « Fichiers ». S'assigner l'issue avant de commencer. **Petites PR** (une à la fois depuis sa branche), **commits séparés par sujet**, **couverture ≥ 80 % sur le code neuf**, et on ne fusionne qu'une PR **entièrement verte** (lint, tests, build, image Docker, SonarCloud). La PR finale de la tâche porte `Closes Rajirahoui/dark-brain#<n>`, les précédentes `Refs`.
 - Quality Gate verte (Andon). `plan/`, `interface/` et les pages sont testés avec Vitest. Seuls `src/components/musee3d/moteur/**` et `src/components/musee3d/zones/**` sont exclus de la couverture et de la détection de duplication (tâche 1).
 - Pas de `Math.random` dans `moteur/` et `zones/` : `rng(graine)` de `moteur/hasard.ts`. Sinon SonarCloud lève un hotspot qu'il faut revoir.
 - Photos réelles uniquement (Wikimedia Commons : CC0, CC BY, CC BY-SA, domaine public), aucune image générée par IA. Chaque photo, chaque modèle CC BY ou CC BY-SA et le logo sont crédités dans « Toute la visite ».
@@ -45,8 +50,8 @@
 |---|---|---|
 | `.github/workflows/tests.yml`, `vitest.config.ts`, `Dockerfile`, `public/.gitkeep` | exclusions de couverture, copie de `public/` | 1 |
 | `package.json`, `src/app/page.tsx` | dépendances three, accueil = musée | 2 |
-| `src/components/musee3d/moteur/*` | rendu, matériaux, cadres, contrôles, chargeur, `Atelier`, `demarrerMusee` | 2 (puis 13) |
-| `src/components/musee3d/zones/*.ts` | une zone par fichier, portée de la maquette | 2, puis 5 à 9 (une zone chacune) |
+| `src/components/musee3d/moteur/demarrer.js` (+ `demarrer.d.ts`) | moteur porté de la maquette : rendu, matériaux, cadres, contrôles, chargeur, `demarrerMusee` | 2 (puis 13) |
+| `src/components/musee3d/zones/*.js` | une zone par fichier, portée de la maquette : `construire(a)` reçoit le moteur commun | 2, puis 5 à 9 (une zone chacune) |
 | `src/components/musee3d/plan/types.ts` | types partagés (gelés) | 2 |
 | `src/components/musee3d/plan/plan.ts`, `liens.ts` | placement et liens (TDD) | 3 |
 | `src/components/musee3d/Musee3D.tsx`, `interface/*` | composant client, chargement, HUD, vue liste, aide, crédits | 2 (version minimale), puis 4 |
@@ -211,7 +216,7 @@ Les textes viennent de la maquette : boutons des salles, aide clavier (flèches 
 
 ### Task 5 (#75) : Les 4 galeries branchées sur les vraies salles 🟡
 
-**Files :** Modify : `src/components/musee3d/zones/{sante,espace,numerique,climat}.ts`
+**Files :** Modify : `src/components/musee3d/zones/{sante,espace,numerique,climat}.js`
 
 **Interfaces :** Consumes : `a.plan.zones.<zone>.cadres`, `a.hang` (tâche 2).
 
@@ -230,7 +235,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 
 ### Task 6 (#76) : Atrium = salle Société 🟡
 
-**Files :** Modify : `src/components/musee3d/zones/atrium.ts`
+**Files :** Modify : `src/components/musee3d/zones/atrium.js`
 
 - [ ] **Step 1 :** Garder les 2 places de la maquette (mur nord, x = −5,7 et 5,7). Ajouter 3 places :
   - au-dessus du canapé (mur sud, x = −6,4) ;
@@ -243,7 +248,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 
 ### Task 7 (#77) : Salle de jeu : chaque table ouvre son jeu 🟡
 
-**Files :** Modify : `src/components/musee3d/zones/jeu.ts`
+**Files :** Modify : `src/components/musee3d/zones/jeu.js`
 
 **Interfaces :** Consumes : `a.plan.zones.jeu.objets` (6 jeux), `a.markClick(objet, jeu)`.
 
@@ -261,7 +266,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 ### Task 8 (#78) : Boutique Decathlon : salle Sport et les 2 vrais produits 🟡
 
 **Files :**
-- Modify : `src/components/musee3d/zones/boutique.ts`, `src/app/boutique/[id]/page.tsx`
+- Modify : `src/components/musee3d/zones/boutique.js`, `src/app/boutique/[id]/page.tsx`
 - Test : `src/app/boutique/[id]/fiche.test.tsx` (ajout)
 
 - [ ] **Step 1 : test rouge**, `la fiche propose de voir le produit dans le musée` : un lien de href `urlVoir("342976")`, soit `/?voir=342976`.
@@ -278,7 +283,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 
 **Files :**
 - Create : `src/lib/donnees/defis.json`, `src/lib/donnees/defis.ts`, `src/app/defis/page.tsx`, `src/app/defis/[id]/page.tsx`
-- Modify : `src/components/musee3d/zones/defis.ts` (après la fusion de la tâche 2)
+- Modify : `src/components/musee3d/zones/defis.js` (après la fusion de la tâche 2)
 - Test : `src/lib/donnees/defis.test.ts`, `src/app/defis/[id]/page.test.tsx`
 
 **Interfaces :** Produces : `type Defi = { id: string; nom: string; objectif: string; texte: string; ou: string }`, `listerDefis(): Defi[]`, `trouverDefi(id: string): Defi | undefined`. Les 5 identifiants sont `greenskill`, `mcp`, `ux`, `tps`, `cameleon`. Les textes viennent de `DEFIS` dans la maquette (`moteur/contenu-maquette.ts`) et des fiches `06_CERVEAU_DEFIS/`.

@@ -6,6 +6,6 @@ Issue: #23
 - [x] Indice avant la mise, adapté au niveau du joueur, à partir des cotes de `preparerCourse` (testé)
 - [x] Explication après la course : l'invention gagnante et ses chances réelles (testé)
 - [x] Salle du musée recommandée d'après l'invention gagnante (testé)
-- [ ] Actions serveur qui appellent `demanderAClaude` avec `limiteurIA`, repli affiché si l'IA ne répond pas (testé)
+- [x] Actions serveur qui appellent `demanderAClaude` avec `limiteurIA`, repli affiché si l'IA ne répond pas (testé)
 - [ ] Brancher le croupier dans l'écran de la course (#21) avec son auteur, vérifier en ligne
 - [ ] Livrer : /sync livrer

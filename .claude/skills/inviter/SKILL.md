@@ -7,7 +7,7 @@ description: Réservé à Raji (owner) - liste les demandes d'accès ouvertes pa
 
 1. `gh api user --jq .login` doit valoir `Rajirahoui`. Sinon : « Seul Raji peut inviter. Ta demande est déjà partie avec /setup. » et arrête-toi.
 2. Demandes ouvertes :
-   `gh issue list -R Rajirahoui/dark-brain --state open --search "Accès in:title" --json number,title,author --jq '.[] | "\(.number) \(.author.login) \(.title)"'`
+   `gh issue list -R Rajirahoui/dark-brain --state open --search "Accès in:title" --json number,title,author --jq '.[] | select(.title | startswith("Accès @")) | "\(.number) \(.author.login) \(.title)"'` (le filtre écarte les tâches dont le titre contient « accès »)
    Le pseudo à inviter est **l'auteur** de l'issue (pas le texte du titre). Aucune demande → dis-le et arrête-toi.
 3. Montre la liste, puis demande avec AskUserQuestion (choix multiples, 4 pseudos par question au plus, plusieurs questions si besoin) **qui inviter**. Rien n'est envoyé sans ce choix : chaque invitation envoie un mail GitHub.
 4. Pour chaque pseudo choisi :

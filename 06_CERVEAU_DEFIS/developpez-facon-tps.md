@@ -25,6 +25,7 @@ Travailler comme une usine logicielle Toyota : Quality Gate verte, tests, couver
 - #8 Vitest + rapport de couverture LCOV dans la CI
 - #40 Points Kaizen toutes les 2h
 - #42 Fiches défis à jour + dépôt de chaque défi
+- #87 Quality Gate obligatoire sur main, rythme de commits et gel à 7h00
 
 ## État à 0h35 (leaderboard du scan de 0h23)
 **6e sur 34, 91,51 points, éligible.** Le 1er a 94,66. Calcul : `scoring/scoring.py` du repo `Haingue/nuitdelinfo2026`, lu ligne à ligne.
@@ -52,6 +53,12 @@ Travailler comme une usine logicielle Toyota : Quality Gate verte, tests, couver
 - **Fusionner régulièrement jusqu'à 7h** (environ 20 commits/h sur `main`), pas de rush final : Heijunka vers 9,5.
 - **Andon** : une gate rouge se répare avant tout, et en moins de 30 min.
 - **Dernier scan de la nuit** : ni gate rouge (−10), ni régression par rapport au précédent (−5). Pas de grosse fusion non testée après 7h.
+
+## Audit 00h55
+- Tous les attendus officiels sont remplis (fichier d'appel identique octet pour octet au modèle du bot, empreinte reconnue, 191 commits, gate verte, couverture 88 %).
+- `data/leaderboard.json` : **6e sur 45, 91,51**. 1er PROS 93,88 ; puis QuantiteQualite 91,73 (pas encore éligible), Capybariste 91,68, Ctrl + C 91,61, CLUBBIZARRE 91,56.
+- Notre plafond réaliste : environ 92,4 (seul l'heijunka bouge). La 1re place dépend d'un recul de PROS ; la 2e est jouable.
+- #87 : rendre le check `SonarCloud Code Analysis` obligatoire sur `main`, tenir 15 à 20 commits/h, geler `main` à **7h00**.
 
 ## Rendu
 - [ ] Fait selon les modalités, à <heure>, par <pseudo>.

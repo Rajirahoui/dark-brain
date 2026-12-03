@@ -37,6 +37,25 @@ Une mécanique inspirée du casino, intégrée au projet, qui apporte une vraie 
 - #38 Jeu : Blackjack des dates
 - #39 Jeu : Jackpot de parcours
 - #42 Fiches défis à jour + dépôt de chaque défi
+- #86 Mettre main en prod et vérifier le .env de prod
+- #94 Chaque jeu renvoie vers la fiche de l'invention
+- #95 Le bluff mise et gagne vraiment une carte, et le croupier IA explique
+- #96 Habillage tapis et jetons, badge « Croupier IA » et attente visible
+
+## Audit 00h55 : pas à 100 %
+Relu contre le texte officiel. Sur `main` : 4 jeux qui répondent en pré-prod (course, bluff, blackjack, jackpot), un croupier IA qui s'appuie sur les textes du musée et a un texte de repli, aucun argent réel.
+
+| Critère officiel | État | Tâche |
+|---|---|---|
+| Intégration au projet principal | ⚠️ le musée mène au casino, aucun jeu ne ramène vers une fiche | #94 |
+| Pertinence, vraie valeur | ⚠️ blackjack et jackpot n'apprennent rien sur l'invention | #94 |
+| IA utile, pas décorative | ⚠️ bon socle, mais on ne voit jamais que c'est l'IA ; explication d'après-course réservée aux connectés | #96 |
+| Qualité de l'expérience | ⚠️ seule la 404 a un look casino ; pas d'attente visible (3 à 30 s) | #96 |
+| Qualité technique | ⚠️ le bluff annonce « Gagné : une carte Rare », la collection ne change pas | #95 |
+| Bonus références casino | 2 sûres (404 « Rien ne va plus », cartes Mythiques Claude et CGI). Les sons ne s'entendent pas : aucun bouton ne les active | #35 + PR appli #48 |
+| Bonus site en ligne | ❌ en prod, `/casino` répond 404 (prod en retard sur `main`) | #86 |
+
+Abandonnés ou orphelins : #36 Roue du Temps ; #77 pointe vers `/casino/roue`, qui n'existe pas.
 
 ## Rendu
 - [ ] Fait selon les modalités, à <heure>, par <pseudo>.

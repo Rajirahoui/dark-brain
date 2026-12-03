@@ -24,6 +24,9 @@ Un ou plusieurs skills Claude qui repèrent et corrigent, pendant le développem
 - #29 Skill greenskill-analyser + rapport HTML style Infoscope
 - #30 Passe GreenSkill sur l'appli + mesure avant/après
 - #42 Fiches défis à jour + dépôt de chaque défi
+- #88 Supprimer les faux positifs et remettre un score honnête dans le README
+- #89 Le skill vise une portion de code et corrige avec des avant/après
+- #90 Règles mémoire et entrées-sorties, et démo avant/après rejouable
 
 ## Ce qu'on a livré (état à 22h30)
 Tout est sur `main` de `Rajirahoui/Nuit-de-l-info-2026`.
@@ -41,8 +44,19 @@ Tout est sur `main` de `Rajirahoui/Nuit-de-l-info-2026`.
 - [x] Il repère (script), corrige (sur accord, tests relancés) et chiffre (gain en Ko, requêtes, rendus ; mesure avant/après).
 - [x] Appliqué au code de notre projet, avec le résultat dans le README.
 
+## Audit 00h55 : pas à 100 %
+Relu contre le texte officiel. Sur `main`, `npm run greenskill` donne **44/100 (D)**, pas 100/100 : 7 faux positifs.
+
+| Exigence officielle | État | Tâche |
+|---|---|---|
+| Déclenché par « réduis la consommation de [portion] » | ⚠️ la description dit « réduire la consommation » ; le skill analyse toujours tout `src`, le CLI plante sur un fichier | #89 |
+| Détecter mémoire, CPU, entrées-sorties | ⚠️ rien sur la mémoire ; E-S = `fetch`/`axios` seulement (ni Supabase, ni `await` en boucle, ni disque) | #90 |
+| Corriger | ⚠️ une ligne par famille, sans avant/après ; le `Promise.all` conseillé est de nouveau signalé | #89 |
+| Appliqué à notre code | ⚠️ 7 faux positifs, README faux | #88 |
+| Preuve avant/après du skill | ⚠️ mesure Lighthouse seulement, pas de démo rejouable | #90 |
+
 ## À dire au jury
-Le script note notre code 100/100 : il ne trouve aucun motif gourmand. La passe guidée par le skill a quand même trouvé 3 gaspillages que les motifs ne voient pas (une police jamais utilisée, deux jeux qui envoyaient tout le texte du musée au navigateur). La mesure est honnête : le poids baisse, le score de performance Lighthouse ne bouge pas de façon mesurable.
+À corriger avec #88 : tant que le détecteur donne 44/D sur `main`, ne pas annoncer 100/100. Le script note notre code 100/100 : il ne trouve aucun motif gourmand. La passe guidée par le skill a quand même trouvé 3 gaspillages que les motifs ne voient pas (une police jamais utilisée, deux jeux qui envoyaient tout le texte du musée au navigateur). La mesure est honnête : le poids baisse, le score de performance Lighthouse ne bouge pas de façon mesurable.
 
 ## Dépôt : check-list
 - [ ] Vérifier sur la page du défi où et sous quelle forme déposer (le lien du repo suffit-il ?).

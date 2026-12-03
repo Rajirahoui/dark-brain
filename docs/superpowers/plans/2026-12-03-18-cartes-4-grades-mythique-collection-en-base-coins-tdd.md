@@ -6,4 +6,4 @@ Issue: #18
 - [x] Écrire les tests, puis les fonctions SQL : ajouter ou retirer une carte, créditer ou débiter des coins
 - [x] Écrire les fonctions serveur dans `src/lib/cartes/`, tests d'abord
 - [x] Appliquer les fonctions SQL sur Supabase
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

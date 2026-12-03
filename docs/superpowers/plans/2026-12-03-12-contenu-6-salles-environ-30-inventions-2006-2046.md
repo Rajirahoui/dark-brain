@@ -7,4 +7,4 @@ Issue: #12
 - [x] Ajouter les 2 cartes Mythiques (Claude, CGI)
 - [x] Vérifier les années et l'équilibre des grades par salle
 - [x] Poser les JSON dans `app/src/lib/donnees/` dès que `main` existe
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

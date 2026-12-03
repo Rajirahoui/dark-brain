@@ -7,4 +7,4 @@ Issue: #29
 - [x] Coder `rapport.mjs` jusqu'au vert
 - [x] Écrire `SKILL.md` : déclencheurs, analyse, confirmation, correction, statuts
 - [x] Brancher sur le vrai script de #26 et produire les 2 rapports sur le repo
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

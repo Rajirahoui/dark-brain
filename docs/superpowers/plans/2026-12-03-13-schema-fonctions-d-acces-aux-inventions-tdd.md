@@ -7,4 +7,4 @@ Issue: #13
 - [x] Coder les 4 fonctions jusqu'au vert
 - [x] Test de cohérence du JSON (salle connue, années 2006-2046, impact 1 à 4)
 - [x] Brancher sur Vitest du repo appli dès que `main` existe
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

@@ -7,4 +7,4 @@ Issue: #5
 - [x] Premier commit sur `main` de l'appli et push (repo vide : seule exception)
 - [x] Brancher Vercel sur `Rajirahoui/Nuit-de-l-info-2026`, branche `main`
 - [x] Vérifier que l'URL Vercel répond et noter l'URL dans l'issue sujet #4
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

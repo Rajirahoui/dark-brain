@@ -24,3 +24,4 @@ Avant la nuit : lire les défis publiés et pré-sélectionner · 16h45 choix fi
 ## Fichiers
 - [Recette : traiter un défi](Recette_traiter_un_defi.md)
 - [Modèle de fiche défi](_modele_defi.md)
+- Défis 2026 : [GreenSkill](greenskill.md) · [IA qu'à demander](ia-qu-a-demander.md) · [All in sur l'expérience utilisateur](all-in-sur-l-experience-utilisateur.md) · [Développez façon TPS](developpez-facon-tps.md) · [Description Produit Caméléon](description-produit-cameleon-smart-descr.md)

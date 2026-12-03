@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Installe Dark Brain sur ce PC pour un membre de l'équipe Nuit de l'Info - vérifie Git et gh, crée le profil, demande ou accepte l'accès, branche le corpus rag/, crée la branche perso. À lancer une fois après le clone, relançable sans casse.
+description: Installe Dark Brain sur ce PC pour un membre de l'équipe Nuit de l'Info - vérifie Git et gh, crée le profil, demande ou accepte l'accès, branche le corpus rag/, clone l'appli dans app/, crée la branche perso, puis propose et assigne ses tâches (réparties sur 8). À lancer une fois après le clone, relançable sans casse.
 ---
 
 # /setup — installer Dark Brain
@@ -52,7 +52,7 @@ Demande, avec AskUserQuestion :
 ## 4. Accès
 
 1. **Invitations en attente, toujours en premier** (les deux repos, même si l'accès à dark-brain est déjà là) :
-   `gh api user/repository_invitations --jq '.[] | select(.repository.full_name | test("^Rajirahoui/(dark-brain|benoit-ferrere-rag)$")) | "\(.id) \(.repository.full_name)"'`
+   `gh api user/repository_invitations --jq '.[] | select(.repository.full_name | test("^Rajirahoui/(dark-brain|benoit-ferrere-rag|Nuit-de-l-info-2026)$")) | "\(.id) \(.repository.full_name)"'`
    S'il y en a : demande « J'accepte les invitations de Raji ? ». Si oui, pour chaque id : `gh api -X PATCH user/repository_invitations/<id>`.
 2. `gh api repos/Rajirahoui/dark-brain --jq .permissions.push` = `true` → étape 5.
 3. Sinon, **demande d'accès sans doublon**. Cherche les tiennes, ouvertes ou fermées :
@@ -68,12 +68,24 @@ Demande, avec AskUserQuestion :
 `gh auth setup-git`, puis `git config core.hooksPath .githooks` (le garde-fou tourne à chaque push), puis `git submodule update --init rag`.
 Échec du sous-module alors que l'accès à dark-brain est là → c'est l'accès au corpus qui manque : refais 4.1 (invitation corpus en attente ?) ; toujours rien → 4.3 (demande à Raji, sans doublon). Dis « corpus pas encore accessible » et arrête-toi.
 
+**Appli dans `app/`** (repo `Rajirahoui/Nuit-de-l-info-2026`, ignoré par dark-brain) :
+- `gh api repos/Rajirahoui/Nuit-de-l-info-2026 --jq .permissions.push` ≠ `true` → refais 4.1 (invitation appli en attente ?) ; toujours rien → 4.3. Dis « accès à l'appli pas encore là » et arrête-toi.
+- `app/.git` absent → `rmdir app 2>/dev/null; gh repo clone Rajirahoui/Nuit-de-l-info-2026 app` (un repo encore vide se clone quand même). `app/` existe et n'est pas un dépôt git → montre son contenu, ne supprime rien, demande quoi faire.
+- `git -C app config core.hooksPath "$PWD/.githooks"` (chemin absolu : le même garde-fou protège l'appli).
+
 ## 6. Branche
 
 En général c'est déjà fait : `scripts/branche.sh` tourne seul à chaque ouverture de Claude Code dans ce dossier (hook `SessionStart` de `.claude/settings.json`) et place chacun sur sa branche, en la créant depuis `main` si besoin.
 - Lance `bash scripts/branche.sh` et lis sa ligne.
 - « travail non commité » → aide à commiter (sur la bonne branche) ou à mettre de côté (`git stash`), puis relance-le. Ne force jamais.
 - Branche distante qui existe déjà → après le script, `git pull --no-rebase -q`.
+
+**Même branche dans `app/`** (slug identique) : `git -C app fetch -q origin`, puis :
+- `app/` a du travail non commité → ne bouge pas, dis-le.
+- déjà sur `<slug>` → rien.
+- `origin/<slug>` existe → `git -C app switch <slug>`.
+- sinon `origin/main` existe → `git -C app switch -c <slug> origin/main` puis `git -C app push -u origin <slug>`.
+- sinon (repo appli encore vide, avant la mise en ligne #5) → « ta branche appli sera créée par ton premier /sync, une fois main en place ».
 
 ## 7. Profil
 
@@ -101,7 +113,20 @@ Puis `bash scripts/check.sh` (doit afficher « OK »).
 - **Profil absent de `origin/main`** (premier setup) : `git add equipe/<slug>.md`, commit `équipe : profil <slug>`, `git push -u origin <slug>`. PR ouverte pour `<slug>` (`gh pr list --head <slug> --base main --state open --json number`) → réutilise-la ; sinon `gh pr create --base main --head <slug> --title "équipe : profil <slug>" --body "Profil créé par /setup."`. Puis `gh pr merge <n> --merge` (**sans** `--delete-branch`). À ce moment la branche ne contient que le profil : la fusion est sans risque.
 - **Profil déjà sur `origin/main`** : si ta branche n'a **aucun** commit absent de `main` (`git rev-list --count origin/main..HEAD` = 0 avant ton commit), fais comme au premier setup (commit, push, PR, fusion) : le cerveau est réservé tout de suite. Sinon ne crée **aucune** PR (la branche contient du travail en cours) : commit sur la branche, et dis « Ton profil partira avec ta prochaine livraison (/sync livrer) ; préviens Raji du cerveau choisi pour qu'il ne soit pas pris. »
 
-## 8. Fin
+## 8. Tes tâches
+
+Répartition sur **8 membres** : `python3 scripts/repartition.py --json`. Il lit les profils (le tien compris) et les tâches libres, puis calcule :
+- quota = (libres + les tiennes) ÷ places restantes sur 8, moins les tiennes ;
+- autant de 🟢 au plus, à parts égales ;
+- choix : cerveau tenu > pôle > forces, 🟢 d'abord, chaînes de dépendances chez la même personne ;
+- les jalons (mise en ligne, maquette) vont au responsable de leur cerveau s'il existe, la tâche « propriétaire du repo » à Raji.
+
+- `taches` vide et `quota` 0 → « tu as déjà ta part : #… » (`deja`), passe à l'étape 9.
+- Sinon montre la liste (`#n · palier · pôle · titre · raison`), puis AskUserQuestion « Je t'assigne ces tâches ? » : **Oui (Recommended)** · **En retirer** (deuxième question à choix multiples sur ces tâches) · **Choisir moi-même** (→ `/tache` *prendre*).
+- Pour chaque tâche gardée : `gh issue edit <n> -R Rajirahoui/dark-brain --add-assignee @me`. Échec (accès pas encore actif) → note-la, continue.
+- Propose ensuite de commencer la première 🟢 (`/tache` *commencer*).
+
+## 9. Fin
 
 - `inscrit` ≠ oui : rappelle les **deux** inscriptions (formulaire de l'école + nuitdelinfo.com en choisissant le site EPSI Lille), **avant le 25 novembre**.
-- Dis en 4 lignes : ta branche est `<slug>` ; ton cerveau est `<cerveau>`, lis son hub (`<cerveau>/00_Cerveau_<NOM>.md`) et sa recette avant la nuit ; le déroulé est dans `PLAYBOOK.md` ; `/tache` pour prendre une tâche, `/point` pour voir l'équipe.
+- Dis en 5 lignes : ta branche est `<slug>` ; ton cerveau est `<cerveau>`, lis son hub (`<cerveau>/00_Cerveau_<NOM>.md`) et sa recette avant la nuit ; le déroulé est dans `PLAYBOOK.md` ; le code va dans `app/` (sa propre branche `<slug>`, `/sync` pousse les deux repos) ; `/tache` *mes tâches* pour commencer, `/point` pour voir l'équipe.

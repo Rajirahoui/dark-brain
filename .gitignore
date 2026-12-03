@@ -5,3 +5,4 @@ __pycache__/
 .impeccable/hook.cache.json
 .impeccable/config.local.json
 scripts/ecran/voix/
+/app/

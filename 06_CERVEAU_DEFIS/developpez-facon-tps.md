@@ -12,7 +12,7 @@
 Travailler comme une usine logicielle Toyota : Quality Gate verte, tests, couverture, commits réguliers, amélioration continue. Notre classement se suit sur le leaderboard : https://haingue.github.io/nuitdelinfo2026/ (mis à jour toutes les 15 min). Nos règles : Andon (gate rouge = on s'arrête et on répare), TDD sur la logique, point Kaizen toutes les 2h.
 
 ## Modalités de rendu (exactes)
-- **Format :** repo GitHub public `Rajirahoui/musee-2046`, actif de l'inscription à la clôture ; fichier d'appel du workflow Toyota strictement conforme au modèle (3 lignes) ; main protégée, merge bloqué si la Quality Gate SonarCloud est rouge ; token SonarCloud de l'équipe, créé par le propriétaire du repo, dans le secret `SONAR_TOKEN` ; empreinte d'identité de l'inscription dans le fichier d'appel ; au moins 20 commits sur la nuit ; tests avec rapport de couverture (LCOV/Vitest).
+- **Format :** repo GitHub public `Rajirahoui/Nuit-de-l-info-2026` (cloné dans `app/`), actif de l'inscription à la clôture ; fichier d'appel du workflow Toyota strictement conforme au modèle (3 lignes) ; main protégée, merge bloqué si la Quality Gate SonarCloud est rouge ; token SonarCloud de l'équipe, créé par le propriétaire du repo, dans le secret `SONAR_TOKEN` ; empreinte d'identité de l'inscription dans le fichier d'appel ; au moins 20 commits sur la nuit ; tests avec rapport de couverture (LCOV/Vitest).
 - **Où déposer :** le repo lui-même, suivi par le leaderboard.
 - **Heure limite :** clôture de la nuit (gel à 7h45 chez nous).
 

@@ -192,6 +192,36 @@ class TestAlertes(unittest.TestCase):
         a = calcul.alertes(s, h(3, 17))
         self.assertFalse([x for x in a if x.startswith("1 tâche libre") or x.startswith("Yanis :")])
 
+    def test_andon_en_premier(self):
+        rouge = dict(src(), ci_app={"status": "completed", "conclusion": "failure"})
+        self.assertEqual(calcul.alertes(rouge, T)[0], calcul.ANDON)
+        for ci in (None, {"status": "completed", "conclusion": "success"}):
+            self.assertNotIn(calcul.ANDON, calcul.alertes(dict(src(), ci_app=ci), T))
+
+    def test_charge_par_membre(self):
+        # 8 tâches ouvertes assignées pour une équipe de 8 : moyenne 1 ; Léa en a 3 (≥ 1 + 2), Tom 2.
+        issues = [iss(n, ["pole:front"], who=["lea99"]) for n in (1, 2, 3)]
+        issues += [iss(n, ["pole:back"], who=["tom7"]) for n in (4, 5)]
+        issues += [iss(n, ["pole:back"], who=["sam"]) for n in (6, 7, 8)]
+        a = calcul.alertes(src(issues, [LEA, TOM]), T)
+        self.assertIn("Léa : 3 tâches, 2 de plus que la moyenne", a)
+        self.assertFalse([x for x in a if x.startswith("Tom : 2 tâches")])
+
+    def test_branche_appli_en_retard(self):
+        a = calcul.alertes(dict(src(retards={"lea": 12}), retards_app={"lea": 11, "tom": 10}), T)
+        self.assertIn("branche appli lea : 11 commits de retard sur main", a)
+        self.assertIn("branche lea : 12 commits de retard sur main", a)
+        self.assertFalse([x for x in a if x.startswith("branche appli tom")])
+
+    def test_pr_appli_comptent_et_gel(self):
+        s = dict(src(prs=[{"number": 30, "state": "OPEN", "mergedAt": None}]),
+                 prs_app=[{"number": 30, "state": "OPEN", "mergedAt": None},
+                          {"number": 31, "state": "MERGED", "mergedAt": "2026-12-04T06:50:00Z"}])
+        self.assertIn("2 PR ouvertes à moins de 2 h de la fin", calcul.alertes(s, h(4, 6, 30)))
+        a = calcul.alertes(s, h(4, 8))
+        self.assertIn("PR appli #31 fusionnée après le gel de 7h45", a)
+        self.assertNotIn("PR #31 fusionnée après le gel de 7h45", a)
+
     def test_construire_contient_les_alertes(self):
         self.assertIn("cerveau 00 MÈRE sans responsable", calcul.construire(src(), T)["alertes"])
 
@@ -259,6 +289,17 @@ class TestEvenements(unittest.TestCase):
         apres = src(membres=[RAJI], prs=[dict(pr, state="MERGED", mergedAt="2026-12-04T00:10:00Z")])
         self.assertEqual([e["texte"] for e in du_type(calcul.evenements(avant, apres, T, set()), "fusion")],
                          ["Raji a fusionné dans main"])
+
+    def test_push_et_fusion_appli(self):
+        pr = {"number": 30, "state": "OPEN", "mergedAt": None, "author": {"login": "tom7"}, "headRefName": "tom", "title": "x"}
+        fusionnee = dict(pr, state="MERGED", mergedAt="2026-12-04T00:10:00Z")
+        # Même numéro dans les deux repos : seule la PR appli vient d'être fusionnée.
+        avant = dict(src(membres=[TOM], prs=[fusionnee]), prs_app=[pr])
+        apres = dict(src(membres=[TOM], prs=[fusionnee]), prs_app=[fusionnee], commits_app={"tom": ["feat: a", "fix: b"]})
+        evts = calcul.evenements(avant, apres, T, set())
+        self.assertEqual([e["texte"] for e in du_type(evts, "fusion")], ["Tom a fusionné dans main de l'appli"])
+        self.assertEqual([(e["texte"], e["clip"]) for e in du_type(evts, "push")],
+                         [("Tom a poussé 2 commits sur l'appli", "push-tom")])
 
     def test_tache_finie(self):
         avant = src([iss(7, ["pole:front"], who=["lea99"], title="écran d'accueil")], [LEA])
@@ -522,6 +563,21 @@ class TestSons(unittest.TestCase):
         self.assertEqual([e["type"] for e in apres3].count("tache"), 1)
         serveur.rafraichir(cache, lambda: fermee, T, memoire=m)
         self.assertEqual(cache["evenements"], apres3)
+
+    def test_collecter_appli_sans_clone(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        self.assertEqual(serveur.collecter_appli(os.path.join(d, "app"), {"prs_app": [{"number": 1}]}), serveur.APPLI_VIDE)
+
+    def test_collecter_appli_erreur_garde_l_avant(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        git(d, "init", "-q")  # pas de remote origin : le fetch échoue
+        avant = {"prs_app": [{"number": 1, "mergedAt": "x"}], "tetes_app": {"lea": "aa"}, "commits_app": {"lea": ["feat"]}}
+        with contextlib.redirect_stderr(io.StringIO()):
+            r = serveur.collecter_appli(d, avant)
+        self.assertEqual((r["prs_app"], r["tetes_app"], r["commits_app"], r["ci_app"]),
+                         (avant["prs_app"], {"lea": "aa"}, {}, None))
 
     def test_cache_initial_session(self):
         c = serveur.cache_initial(T)

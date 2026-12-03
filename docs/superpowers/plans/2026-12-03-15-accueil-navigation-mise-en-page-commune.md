@@ -1,11 +1,14 @@
-# Accueil + navigation + mise en page commune
+# Accueil = musée 3D : socle porté de la maquette V10
 
 Issue: #15
 
-- [ ] Récupérer l'appli dans `app/` et lire la maquette des écrans clés
-- [ ] Créer l'en-tête avec le menu (salles, casino, boutique, compte) dans `src/components/`
-- [ ] Créer le pied de page dans `src/components/`
-- [ ] Brancher en-tête et pied de page dans la mise en page commune (HTML sémantique : header, nav, main, footer)
-- [ ] Construire l'accueil du musée dans `src/app/page.tsx`
-- [ ] Vérifier la navigation au clavier de l'accueil vers chaque section (focus visible, lien d'évitement)
+Détail : tâche 2 de `docs/superpowers/plans/2026-12-04-musee-3d-front.md`.
+
+- [x] Récupérer l'appli dans `app/` (branche `lucien`)
+- [ ] Installer `three@0.170.0` et poser `plan/types.ts`
+- [ ] Porter le moteur de la maquette V10 dans `src/components/musee3d/moteur/`
+- [ ] Découper les 8 zones dans `src/components/musee3d/zones/`
+- [ ] Exporter les assets (GLB, textures, HDRI, murs, logo, 10 photos) dans `public/musee3d/`
+- [ ] Monter le musée sur l'accueil (`Musee3D.tsx`, `src/app/page.tsx`)
+- [ ] Vérifier : 45 éléments chargés, lint et build OK
 - [ ] Livrer : /sync livrer

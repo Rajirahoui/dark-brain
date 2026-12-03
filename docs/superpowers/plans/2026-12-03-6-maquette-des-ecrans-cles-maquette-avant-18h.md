@@ -7,5 +7,5 @@ Issue: #6
 - [x] Maquetter la fiche invention et la course d'inventions
 - [x] Maquetter la collection de cartes et la boutique (fiche caméléon)
 - [x] Vérifier la cohérence (en-tête, menu, couleurs, typo) entre les 6 écrans
-- [ ] Partager les 6 écrans à l'équipe (lien dans l'issue #6)
-- [ ] Livrer : /sync livrer
+- [x] Partager les 6 écrans à l'équipe (lien dans l'issue #6)
+- [x] Livrer : /sync livrer

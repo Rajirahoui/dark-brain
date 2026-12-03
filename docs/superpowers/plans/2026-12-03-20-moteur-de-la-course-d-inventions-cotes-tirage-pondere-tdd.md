@@ -9,5 +9,5 @@ Issue: #20
 - [x] Test rouge puis vert : règlement de la mise (gagné → carte de grade supérieur, perdu → carte misée perdue, Mythique plafonné)
 - [x] Brancher le tirage côté serveur dans `src/lib/jeux/course/` (aucun tirage côté client)
 - [x] Livrer le moteur et le tirage serveur dans main (PR appli #9, sans Closes)
-- [ ] Brancher la mise sur la collection : carte possédée vérifiée, `gagnerCarte` / `perdreCarte` (#18)
+- [x] Brancher la mise sur la collection : carte possédée vérifiée, `gagnerCarte` / `perdreCarte` (#18)
 - [ ] Livrer : /sync livrer

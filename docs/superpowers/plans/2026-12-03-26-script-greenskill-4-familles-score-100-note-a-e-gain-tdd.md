@@ -2,8 +2,8 @@
 
 Issue: #26
 
-- [ ] Lire #8 (Vitest + LCOV dans la CI) et le dossier `outils/greenskill/` dans `app/`
-- [ ] Écrire les tests sur un dossier d'exemples volontairement gourmands
+- [x] Lire #8 (Vitest + LCOV dans la CI) et le dossier `outils/greenskill/` dans `app/`
+- [x] Écrire les tests sur un dossier d'exemples volontairement gourmands
 - [ ] Coder la détection des appels réseau en boucle et des re-rendus React
 - [ ] Coder la détection du poids des pages, des algorithmes et des chaînes
 - [ ] Sortir sévérité, catégorie, fichier:ligne, occurrences et gain estimé (Ko, requêtes, rendus)

@@ -28,25 +28,26 @@ Un serveur MCP branché sur le vrai site du musée, pas une démo à part, pour 
 - #28 MCP sécurité + README client
 - #42 Fiches défis à jour + dépôt de chaque défi
 
-## État à 22h30
+## État à 23h
 
 | Exigence | État | Où |
 |---|---|---|
 | Serveur MCP en HTTP, branché sur le vrai site | ✅ en ligne en preprod : `https://preprod.ndli.maxdevtech.fr/api/mcp` répond | `src/app/api/mcp/route.ts` (#25) |
-| Au moins 3 tools reliés au site | ❌ **2 seulement** : `chercher_invention`, `consulter_fiche` | `serveur.ts` (#25) |
-| Au moins un tool qui agit | ❌ **manque** : `proposer_invention`, `composer_visite` attendus de #27 | #27 (ouverte) |
+| Au moins 3 tools reliés au site | ✅ **4** : `chercher_invention`, `consulter_fiche`, `proposer_invention`, `composer_visite` | `serveur.ts` (#25, #27) |
+| Au moins un tool qui agit | ✅ **2** : proposition enregistrée « en attente » ; visite enregistrée, avec son lien `/visites/<id>` | `actions.ts`, `src/app/visites/` (#27) |
 | Noms et descriptions clairs | ✅ | `serveur.ts` |
 | README pour brancher un client | ✅ Claude Code et Claude Desktop en 3 étapes | `src/app/api/mcp/README.md` (#28), README de l'appli |
 | Sécurité (bonus) | ✅ jeton pour écrire, modération, longueurs, balisage contre l'injection de prompt | `securite.ts` (#28), tests |
 | En ligne en prod | ❌ `https://ndli.maxdevtech.fr/api/mcp` renvoie 404 (nginx) : à régler par l'infra | — |
 
-**Sans #27, le défi n'est pas recevable** (3 tools dont un qui agit). C'est la priorité du défi.
+**Le défi est recevable** (4 tools, dont 2 qui agissent). Reste côté infra : la prod (404), et `SUPABASE_SECRET_KEY` + `MCP_JETON` dans le `.env` du VPS, sinon l'écriture répond « réessaie ».
 
 ## À dire au jury
 Le musée se consulte et s'enrichit depuis Claude : on cherche une invention, on lit sa fiche, on propose une invention (jamais publiée sans modération) et on compose une visite. L'écriture demande un jeton, chaque texte est modéré, et ce qu'écrit un visiteur est passé à l'IA comme une donnée, jamais comme une instruction.
 
 ## Dépôt : check-list
-- [ ] #27 fusionnée : 4 tools listés par `tools/list` en ligne.
+- [x] #27 fusionnée : 4 tools (vérifier `tools/list` en ligne après le déploiement).
+- [ ] Tester en ligne avec le jeton : « Compose-moi une visite de 10 min sur le climat pour un collégien », puis ouvrir le lien.
 - [ ] `https://ndli.maxdevtech.fr/api/mcp` répond en prod (sinon déposer l'adresse preprod).
 - [ ] Vérifier sur la page du défi où et sous quelle forme déposer.
 - [ ] Déposer : adresse MCP + lien du repo + lien du README client (`src/app/api/mcp/README.md`).

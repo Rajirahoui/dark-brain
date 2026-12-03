@@ -24,6 +24,10 @@ CERVEAUX = [
     ("04", "BACK", "04_CERVEAU_BACK"), ("05", "INFRA", "05_CERVEAU_INFRA"),
     ("06", "DÉFIS", "06_CERVEAU_DEFIS"), ("07", "PITCH", "07_CERVEAU_PITCH"),
 ]
+EQUIPE = 8  # membres attendus, même si tous les profils ne sont pas encore sur main
+ROUGES = {"failure", "cancelled", "timed_out", "startup_failure"}
+ANDON = "ANDON : CI rouge sur main de l'appli, on s'arrête et on répare"
+
 POLES = {"pole:sujet": "01", "pole:design": "02", "pole:front": "03",
          "pole:back": "04", "pole:infra": "05", "pole:pitch": "07"}
 
@@ -154,7 +158,8 @@ def _pluriel(n: int, mot: str) -> str:
 
 def alertes(sources: dict, maintenant: datetime) -> list[str]:
     """Les alertes de /point, dans l'ordre de la spec (§ 6.6)."""
-    out: list[str] = []
+    ci = sources.get("ci_app") or {}
+    out: list[str] = [ANDON] if ci.get("conclusion") in ROUGES else []
     taches = _taches(sources)
     ouvertes = [t for t in taches if not t["ferme"]]
     membres = sources.get("membres", [])
@@ -167,6 +172,10 @@ def alertes(sources: dict, maintenant: datetime) -> list[str]:
                        + ", ".join(f"#{n}" for n in libres))
         occupes = {q for t in ouvertes for q in t["qui"]}
         out += [f"{nom(p)} : aucune tâche en cours" for p in membres if nom(p) not in occupes]
+        charge = Counter(q for t in ouvertes for q in t["qui"])
+        moyenne = sum(charge.values()) / max(EQUIPE, len(membres))
+        out += [f"{q} : {n} tâches, {int(n - moyenne)} de plus que la moyenne"
+                for q, n in sorted(charge.items()) if n >= moyenne + 2]
 
     for id_, nom_cerveau, dossier in CERVEAUX:
         qui = [nom(p) for p in membres if dossier in cerveaux_du_profil(p)]
@@ -177,6 +186,8 @@ def alertes(sources: dict, maintenant: datetime) -> list[str]:
 
     out += [f"branche {b} : {n} commits de retard sur main"
             for b, n in sorted(sources.get("retards", {}).items()) if n > 10]
+    out += [f"branche appli {b} : {n} commits de retard sur main"
+            for b, n in sorted(sources.get("retards_app", {}).items()) if n > 10]
 
     def ouverte(pole: str, mot: str) -> bool:
         return any(pole in t["labels"] and mot in t["titre"].lower() for t in ouvertes)
@@ -191,15 +202,17 @@ def alertes(sources: dict, maintenant: datetime) -> list[str]:
         if cree and cree >= GEL:
             out.append(f"#{t['num']} créée après le gel de 3h")
 
-    prs = sorted(sources.get("prs", []), key=lambda p: p["number"])
+    # Les numéros de PR des deux repos se chevauchent : jamais dans un même ensemble.
+    prs = [("PR", p) for p in sorted(sources.get("prs", []), key=lambda p: p["number"])]
+    prs += [("PR appli", p) for p in sorted(sources.get("prs_app", []), key=lambda p: p["number"])]
     if FIN - timedelta(hours=2) <= maintenant < FIN:
-        n = sum(1 for p in prs if p.get("state") == "OPEN")
+        n = sum(1 for _, p in prs if p.get("state") == "OPEN")
         if n:
             out.append(f"{n} PR {'ouvertes' if n > 1 else 'ouverte'} à moins de 2 h de la fin")
-    for p in prs:
+    for quoi, p in prs:
         fusion = _quand(p.get("mergedAt"))
         if fusion and fusion >= GEL_FINAL:
-            out.append(f"PR #{p['number']} fusionnée après le gel de 7h45")
+            out.append(f"{quoi} #{p['number']} fusionnée après le gel de 7h45")
 
     for chemin, texte in sorted(fusionner_plans(sources.get("plans", [])).items()):
         d = date_du_plan(chemin)
@@ -345,17 +358,19 @@ def evenements(avant: Optional[dict], apres: dict, maintenant: datetime, deja: s
                 out.append(_evt("case", f"{qui} : {_lisible(t)}", clip=clip))
 
     par_slug = {p["slug"]: p.get("prenom") or p["slug"] for p in apres.get("membres", []) if p.get("slug")}
-    for branche, sujets in sorted(apres.get("commits", {}).items()):
-        n = sum(1 for s in sujets if not s.startswith("plan: avancement"))
-        if branche != "main" and n:
-            out.append(_evt("push", f"{par_slug.get(branche, branche)} a poussé {_pluriel(n, 'commit')} sur sa branche",
-                            clip=_clip("push", [branche if branche in par_slug else None])))
+    for cle, ou in (("commits", "sur sa branche"), ("commits_app", "sur l'appli")):
+        for branche, sujets in sorted(apres.get(cle, {}).items()):
+            n = sum(1 for s in sujets if not s.startswith("plan: avancement"))
+            if branche != "main" and n:
+                out.append(_evt("push", f"{par_slug.get(branche, branche)} a poussé {_pluriel(n, 'commit')} {ou}",
+                                clip=_clip("push", [branche if branche in par_slug else None])))
 
-    fusionnees = {p["number"] for p in avant.get("prs", []) if p.get("mergedAt")}
-    for p in sorted(apres.get("prs", []), key=lambda p: p["number"]):
-        if p.get("mergedAt") and p["number"] not in fusionnees:
-            login = (p.get("author") or {}).get("login", "?")
-            out.append(_evt("fusion", f"{prenom.get(login, login)} a fusionné dans main", clip=_clip("fusion", [slug.get(login)])))
+    for cle, ou in (("prs", "dans main"), ("prs_app", "dans main de l'appli")):
+        fusionnees = {p["number"] for p in avant.get(cle, []) if p.get("mergedAt")}
+        for p in sorted(apres.get(cle, []), key=lambda p: p["number"]):
+            if p.get("mergedAt") and p["number"] not in fusionnees:
+                login = (p.get("author") or {}).get("login", "?")
+                out.append(_evt("fusion", f"{prenom.get(login, login)} a fusionné {ou}", clip=_clip("fusion", [slug.get(login)])))
 
     ouvertes = {i["number"] for i in avant.get("issues", []) if i.get("state") == "OPEN"}
     for n, i in sorted(issues.items()):

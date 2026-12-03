@@ -23,6 +23,5 @@
 | [07 PITCH](07_CERVEAU_PITCH/00_Cerveau_PITCH.md) | [pole:pitch](https://github.com/Rajirahoui/dark-brain/issues?q=is%3Aopen+label%3Apole%3Apitch) |
 
 ## Le code
-- [PR ouvertes](https://github.com/Rajirahoui/dark-brain/pulls)
-- [Branches](https://github.com/Rajirahoui/dark-brain/branches)
-- [Derniers commits sur main](https://github.com/Rajirahoui/dark-brain/commits/main)
+- Appli : [PR](https://github.com/Rajirahoui/Nuit-de-l-info-2026/pulls) · [branches](https://github.com/Rajirahoui/Nuit-de-l-info-2026/branches) · [commits sur main](https://github.com/Rajirahoui/Nuit-de-l-info-2026/commits/main) · [CI (Andon)](https://github.com/Rajirahoui/Nuit-de-l-info-2026/actions)
+- Cerveau : [PR ouvertes](https://github.com/Rajirahoui/dark-brain/pulls) · [branches](https://github.com/Rajirahoui/dark-brain/branches) · [commits sur main](https://github.com/Rajirahoui/dark-brain/commits/main)

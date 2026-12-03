@@ -59,6 +59,10 @@
 
 ## Ordre de la nuit
 
+| Tâche du plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Issue | #72 | #15 | #73 | #74 | #75 | #76 | #77 | #78 | #79 | #80 | #81 | #82 | #83 |
+
 | Créneau | En parallèle |
 |---|---|
 | 00h45-01h45 | 1 (20 min, **à fusionner en premier**) · 2 · 3 · 4 (composants, faux moteur) · 9 (pages) · 10 · 12 |
@@ -68,7 +72,7 @@
 
 ---
 
-### Task 1 : CI et image Docker prêtes pour le musée 3D 🟡
+### Task 1 (#72) : CI et image Docker prêtes pour le musée 3D 🟡
 
 **Files :**
 - Modify : `.github/workflows/tests.yml` (step « Quality Gate SonarCloud de la PR »)
@@ -85,7 +89,7 @@
 - [ ] **Step 4 :** Lancer `npm run test:coverage` (attendu : tests verts), puis `docker build --tag ndli-web:test .` (attendu : build OK).
 - [ ] **Step 5 :** Commit `ci : exclure le rendu 3D de la couverture, copier public/ dans l'image`, puis PR.
 
-### Task 2 : Socle : la maquette V10 tourne sur l'accueil (#15) 🟡
+### Task 2 (#15) : Socle : la maquette V10 tourne sur l'accueil 🟡
 
 **Files :**
 - Modify : `package.json` (`three@0.170.0`, `@types/three@0.170.0`), `src/app/page.tsx`
@@ -146,7 +150,7 @@ export type Photo = { fichier: string; auteur: string; licence: string; source: 
   Puis `npm run lint && npm run build` (attendu : OK).
 - [ ] **Step 7 :** Commit `musée 3D : socle porté de la maquette V10`, PR qui ferme #15.
 
-### Task 3 : Plan du musée : quoi accrocher où (TDD) 🟡
+### Task 3 (#73) : Plan du musée : quoi accrocher où (TDD) 🟡
 
 **Files :**
 - Create : `src/components/musee3d/plan/plan.ts`, `plan/liens.ts`
@@ -180,7 +184,7 @@ export type Photo = { fichier: string; auteur: string; licence: string; source: 
 - [ ] **Step 5 :** `npx vitest run src/components/musee3d/plan` (attendu : PASS), puis `npm run lint`.
 - [ ] **Step 6 :** Commit `musée 3D : plan des salles et liens (TDD)`, PR.
 
-### Task 4 : Interface du musée : chargement, navigation, vue liste, aide, crédits 🟡
+### Task 4 (#74) : Interface du musée : chargement, navigation, vue liste, aide, crédits 🟡
 
 **Files :**
 - Create : `src/components/musee3d/interface/{Chargement,Hud,VueListe,Aide}.tsx`
@@ -205,7 +209,7 @@ Les textes viennent de la maquette : boutons des salles, aide clavier (flèches 
 - [ ] **Step 4 :** `npx vitest run src/components/musee3d` (attendu : PASS). Puis `npm run dev` : clavier seul, Tab atteint chaque bouton et la vue liste.
 - [ ] **Step 5 :** Commit `musée 3D : interface, vue liste accessible et crédits`, PR.
 
-### Task 5 : Les 4 galeries branchées sur les vraies salles 🟡
+### Task 5 (#75) : Les 4 galeries branchées sur les vraies salles 🟡
 
 **Files :** Modify : `src/components/musee3d/zones/{sante,espace,numerique,climat}.ts`
 
@@ -224,7 +228,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
   - `/?voir=crispr-cas9` place le visiteur devant le cadre.
 - [ ] **Step 3 :** `npm run lint`, commit `musée 3D : galeries branchées sur les salles`, PR.
 
-### Task 6 : Atrium = salle Société 🟡
+### Task 6 (#76) : Atrium = salle Société 🟡
 
 **Files :** Modify : `src/components/musee3d/zones/atrium.ts`
 
@@ -237,7 +241,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 - [ ] **Step 2 :** `npm run dev`. Vérifier : 5 cadres Société visibles et cliquables, aucun cadre dans un arbre ni sur une porte.
 - [ ] **Step 3 :** `npm run lint`, commit, PR.
 
-### Task 7 : Salle de jeu : chaque table ouvre son jeu 🟡
+### Task 7 (#77) : Salle de jeu : chaque table ouvre son jeu 🟡
 
 **Files :** Modify : `src/components/musee3d/zones/jeu.ts`
 
@@ -254,7 +258,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 - [ ] **Step 2 :** `npm run dev`. Vérifier : chaque objet ouvre la bonne route du casino ; `/casino/roue` répond dès que #36 a fusionné.
 - [ ] **Step 3 :** `npm run lint`, commit, PR.
 
-### Task 8 : Boutique Decathlon : salle Sport et les 2 vrais produits 🟡
+### Task 8 (#78) : Boutique Decathlon : salle Sport et les 2 vrais produits 🟡
 
 **Files :**
 - Modify : `src/components/musee3d/zones/boutique.ts`, `src/app/boutique/[id]/page.tsx`
@@ -270,7 +274,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 - [ ] **Step 4 :** `npx vitest run src/app/boutique` (attendu : PASS). Puis `npm run dev` : vélos et chaussettes ouvrent leur fiche, et la fiche ramène devant le produit.
 - [ ] **Step 5 :** Commit, PR.
 
-### Task 9 : Salle des défis : pages `/defis` 🟡
+### Task 9 (#79) : Salle des défis : pages `/defis` 🟡
 
 **Files :**
 - Create : `src/lib/donnees/defis.json`, `src/lib/donnees/defis.ts`, `src/app/defis/page.tsx`, `src/app/defis/[id]/page.tsx`
@@ -288,7 +292,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 - [ ] **Step 3 :** Dans la zone, les 5 cadres prennent `a.plan.zones.defis.cadres[0..4]`. Le cadre « Description Produit Caméléon » garde son bouton vers la boutique.
 - [ ] **Step 4 :** `npx vitest run src/lib/donnees src/app/defis` (attendu : PASS), `npm run lint`, commit, PR.
 
-### Task 10 : Mise en page commune aux couleurs de la maquette 🟡
+### Task 10 (#80) : Mise en page commune aux couleurs de la maquette 🟡
 
 **Files :**
 - Modify : `src/app/layout.tsx`, `src/app/globals.css`
@@ -301,7 +305,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 - [ ] **Step 3 :** `npm run test` (attendu : tous les tests existants restent verts), `npm run build`, puis un coup d'œil sur `/salles`, `/inventions/crispr-cas9`, `/boutique`, `/casino/course`.
 - [ ] **Step 4 :** Commit, PR.
 
-### Task 11 : Fiche invention au style de la maquette 🟡
+### Task 11 (#81) : Fiche invention au style de la maquette 🟡
 
 **Files :**
 - Modify : `src/app/inventions/[id]/page.tsx`
@@ -316,7 +320,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 - [ ] **Step 2 :** Implémenter : photo et légende en tête de fiche, mise en page papier de la maquette (variables de la tâche 10 si elle a fusionné), lien vers le musée.
 - [ ] **Step 3 :** `npx vitest run src/app/inventions` (attendu : PASS), `npm run lint`, commit, PR.
 
-### Task 12 : Photos réelles des 30 inventions 🟡
+### Task 12 (#82) : Photos réelles des 30 inventions 🟡
 
 **Files :**
 - Create : `public/musee3d/photos/<idInvention>.jpg` (les 20 manquantes)
@@ -330,7 +334,7 @@ Places de la maquette, dans l'ordre (index `i` → `cadres[i]`, ignoré si absen
 - [ ] **Step 2 :** Pour chaque invention sans photo, choisir une vraie photo sur Wikimedia Commons (licence ci-dessus, aucune image d'IA, aucun logo de marque en gros plan). JPEG ≤ 1600 px et ≤ 400 ko, crédits complets.
 - [ ] **Step 3 :** `npx vitest run src/lib/donnees` (attendu : PASS), commit, PR.
 
-### Task 13 : Mobile et performance du musée 3D 🔴
+### Task 13 (#83) : Mobile et performance du musée 3D 🔴
 
 **Files :** Modify : `src/components/musee3d/moteur/{rendu,controles,chargeur}.ts`
 

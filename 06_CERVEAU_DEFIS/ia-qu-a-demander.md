@@ -47,7 +47,7 @@ Le musée se consulte et s'enrichit depuis Claude : on cherche une invention, on
 
 ## Dépôt : check-list
 - [x] #27 fusionnée : 4 tools (vérifier `tools/list` en ligne après le déploiement).
-- [ ] Tester en ligne avec le jeton : « Compose-moi une visite de 10 min sur le climat pour un collégien », puis ouvrir le lien.
+- [x] Tester en ligne avec le jeton (pré-prod, 23h) : `tools/list` renvoie les 4 tools ; `composer_visite` (climat, 10 min, collégien) enregistre la visite et son lien ouvre la page avec 5 étapes.
 - [ ] `https://ndli.maxdevtech.fr/api/mcp` répond en prod (sinon déposer l'adresse preprod).
 - [ ] Vérifier sur la page du défi où et sous quelle forme déposer.
 - [ ] Déposer : adresse MCP + lien du repo + lien du README client (`src/app/api/mcp/README.md`).

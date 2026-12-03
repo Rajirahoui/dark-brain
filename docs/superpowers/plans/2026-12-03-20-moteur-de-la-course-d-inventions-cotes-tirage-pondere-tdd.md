@@ -10,4 +10,4 @@ Issue: #20
 - [x] Brancher le tirage côté serveur dans `src/lib/jeux/course/` (aucun tirage côté client)
 - [x] Livrer le moteur et le tirage serveur dans main (PR appli #9, sans Closes)
 - [x] Brancher la mise sur la collection : carte possédée vérifiée, `gagnerCarte` / `perdreCarte` (#18)
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

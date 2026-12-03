@@ -3,6 +3,7 @@
 > Ce fichier ne contient **aucun état écrit à la main** : il divergerait d'une branche à l'autre. L'état vit dans GitHub Issues ; ces liens l'affichent en direct. Dans Claude Code : **`/point`** (tâches par membre, retards, temps restant).
 
 ## Le sujet
+- **Appli en ligne (VPS) :** https://ndli.maxdevtech.fr (prod) · https://preprod.ndli.maxdevtech.fr (pré-prod, suit `main`). Plus de Vercel.
 - [Issue « Sujet NDLI 2026 »](https://github.com/Rajirahoui/dark-brain/issues?q=is%3Aissue+label%3Asujet) : sujet, défis, stack, découpage de `app/`, URL en ligne.
 
 ## Les tâches

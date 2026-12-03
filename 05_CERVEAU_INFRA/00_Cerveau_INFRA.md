@@ -5,6 +5,12 @@
 ## Mission
 Que l'appli soit **en ligne à 20h** et le reste jusqu'à 8h01, déployée depuis `main`. Le livrable obligatoire de la Nuit est une URL qui répond.
 
+## Décision de la Nuit 2026 : le VPS, plus de Vercel
+- **Prod :** https://ndli.maxdevtech.fr, promue à la main (Actions → « Déploiement » → *Run workflow*, `prod`).
+- **Pré-prod :** https://preprod.ndli.maxdevtech.fr, redéployée seule après chaque CI verte sur `main`.
+- Docker sur le VPS (`compose.yaml`, `scripts/deployer.sh` de l'appli) ; secrets dans le `.env` de chaque clone, sur le serveur seulement. Migrations Supabase à la main (`supabase db push`).
+- **Vercel n'est plus utilisé** : le projet est débranché du repo (plus de déploiement, plus de check « Vercel » sur les PR). Ne pas le rebrancher, ne rien ajouter qui en dépende (`@vercel/*`, variables `VERCEL_*`).
+
 ## Consomme / produit
 - **Consomme :** la stack fixée par `/sujet`, les besoins du back (base, variables d'environnement).
 - **Produit :** l'hébergement, le déploiement automatique depuis `main`, l'URL publique (dans l'issue « Sujet NDLI 2026 »), le dépôt sur le « site pérenne ». Arbitre ce qui peut ou non être fusionné sur `main` quand le déploiement casse.

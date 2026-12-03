@@ -24,3 +24,4 @@ Dès 18h : écrire le scénario de démo à partir du parcours · 23h : premier 
 
 ## Fichiers
 - [Recette : démo et jury](Recette_demo_et_jury.md)
+- [Scénario de démo](Scenario_demo.md)

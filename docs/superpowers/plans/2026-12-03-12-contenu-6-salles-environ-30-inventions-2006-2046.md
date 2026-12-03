@@ -6,5 +6,5 @@ Issue: #12
 - [x] Rédiger 28 inventions (titre, année, salle, impact 1 à 4, texte court accessible)
 - [x] Ajouter les 2 cartes Mythiques (Claude, CGI)
 - [x] Vérifier les années et l'équilibre des grades par salle
-- [ ] Poser les JSON dans `app/src/lib/donnees/` dès que `main` existe
+- [x] Poser les JSON dans `app/src/lib/donnees/` dès que `main` existe
 - [ ] Livrer : /sync livrer

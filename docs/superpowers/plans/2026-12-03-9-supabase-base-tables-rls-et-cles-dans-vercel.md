@@ -6,6 +6,6 @@ Issue: #9
 - [x] Écrire la migration des tables dans `supabase/` : profils, collection, coins, propositions, visites
 - [x] Écrire les règles RLS : chacun ne voit que ses données, coins et collection modifiables côté serveur seulement
 - [x] Appliquer la migration et vérifier la RLS avec deux comptes de test
-- [ ] Ajouter les clés en variables d'environnement Vercel (attend #5)
-- [ ] Vérifier que l'appli déployée lit la base (attend #5)
-- [ ] Livrer : /sync livrer
+- [x] Ajouter les clés Supabase sur la pré-prod du VPS
+- [x] Vérifier que l’appli déployée lit la base
+- [x] Livrer : /sync livrer

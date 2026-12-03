@@ -5,4 +5,4 @@ Issue: #33
 - [x] Écrire les tests, puis l'achat en une seule opération : débiter les coins et ajouter la carte
 - [x] Écrire la fonction serveur dans `src/lib/cartes/achat/`
 - [x] Brancher le bouton dans la boutique
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

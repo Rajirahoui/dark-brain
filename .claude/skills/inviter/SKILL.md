@@ -1,6 +1,6 @@
 ---
 name: inviter
-description: Réservé à Raji (owner) - liste les demandes d'accès ouvertes par /setup et, après son accord, invite chaque membre sur dark-brain (écriture) et sur le corpus benoit-ferrere-rag (lecture).
+description: Réservé à Raji (owner) - liste les demandes d'accès ouvertes par /setup et, après son accord, invite chaque membre sur dark-brain et sur l'appli Nuit-de-l-info-2026 (écriture), et sur le corpus benoit-ferrere-rag (lecture).
 ---
 
 # /inviter — envoyer les invitations
@@ -13,10 +13,11 @@ description: Réservé à Raji (owner) - liste les demandes d'accès ouvertes pa
 4. Pour chaque pseudo choisi :
    ```bash
    gh api -X PUT repos/Rajirahoui/dark-brain/collaborators/<pseudo> -f permission=push
+   gh api -X PUT repos/Rajirahoui/Nuit-de-l-info-2026/collaborators/<pseudo> -f permission=push
    gh api -X PUT repos/Rajirahoui/benoit-ferrere-rag/collaborators/<pseudo>
    gh issue close <n> -R Rajirahoui/dark-brain --comment "Invitation envoyée. Relance /setup : il l'accepte pour toi."
    ```
    Corpus : dépôt **personnel**, GitHub n'y connaît pas le rôle lecture (`permission=pull` → 422) ; l'invité a donc l'écriture : rappelle-lui la règle 7 (corpus en lecture seule). Code 204 = déjà membre, rien d'envoyé.
-   Si l'un des deux `gh api -X PUT` échoue : **ne ferme pas** l'issue, note l'erreur, passe au pseudo suivant.
+   Si l'un des trois `gh api -X PUT` échoue : **ne ferme pas** l'issue, note l'erreur, passe au pseudo suivant.
 5. Pseudo non retenu : laisse l'issue ouverte, ne commente rien.
 6. Résume : invités, laissés en attente, erreurs (pseudo introuvable, déjà membre).

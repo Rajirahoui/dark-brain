@@ -22,7 +22,10 @@ sys.path.insert(0, ICI)
 import calcul  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(ICI))
-SOURCES_VIDES = {"membres": [], "issues": [], "prs": [], "retards": {}, "plans": [], "tetes": {}, "commits": {}}
+REPO_APPLI = "Rajirahoui/Nuit-de-l-info-2026"  # cloné dans app/ (ignoré par dark-brain)
+APPLI_VIDE = {"prs_app": [], "tetes_app": {}, "commits_app": {}, "retards_app": {}, "ci_app": None}
+SOURCES_VIDES = {"membres": [], "issues": [], "prs": [], "retards": {}, "plans": [], "tetes": {}, "commits": {},
+                 **APPLI_VIDE}
 DEMO = [  # un événement factice par type, pour entendre et voir chaque son avant la Nuit
     ("case", "Léa a coché : brancher la liste sur l'API", "case-lea"),
     ("push", "Tom a poussé 3 commits sur sa branche", "push-tom"),
@@ -67,7 +70,35 @@ def nouveaux_commits(repo: str, branche: str, avant: Optional[str]) -> list[str]
     return _run(repo, "git", "log", "--no-merges", "--format=%s", f"origin/main..origin/{branche}").splitlines()
 
 
-def collecter(repo: str, tetes_avant: dict[str, str]) -> dict:
+def collecter_appli(app: str, avant: dict) -> dict:
+    """Pushes, PR, retards et dernier run CI terminé sur main du repo appli cloné dans `app`.
+    Pas de clone → sources vides ; erreur (réseau, repo vide, gh) → on garde `avant`, sinon toutes les PR
+    déjà fusionnées seraient réannoncées à la collecte suivante."""
+    if not os.path.isdir(os.path.join(app, ".git")):
+        return dict(APPLI_VIDE)
+    try:
+        _run(app, "git", "fetch", "-q", "origin")
+        heads = tetes(_run(app, "git", "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/remotes/origin"))
+        a_main = "main" in heads  # repo encore vide : ni main, ni retard, ni commit à compter
+        prec = avant.get("tetes_app", {})
+        runs = json.loads(_run(app, "gh", "run", "list", "-R", REPO_APPLI, "--branch", "main", "--status", "completed",
+                               "--limit", "1", "--json", "status,conclusion,workflowName,headSha"))
+        return {
+            "prs_app": json.loads(_run(app, "gh", "pr", "list", "-R", REPO_APPLI, "--state", "all", "--limit", "100",
+                                       "--json", "number,state,mergedAt,headRefName,author,title")),
+            "tetes_app": heads,
+            "commits_app": {b: nouveaux_commits(app, b, prec.get(b)) for b, sha in heads.items()
+                            if a_main and prec and b != "main" and prec.get(b) != sha},
+            "retards_app": {b: int(_run(app, "git", "rev-list", "--count", f"origin/{b}..origin/main"))
+                            for b in heads if a_main and b != "main"},
+            "ci_app": runs[0] if runs else None,
+        }
+    except Exception as e:  # noqa: BLE001 : l'appli ne doit jamais figer l'écran de dark-brain
+        print(f"écran : collecte appli impossible : {e}", file=sys.stderr, flush=True)
+        return {k: avant.get(k, v) for k, v in APPLI_VIDE.items()} | {"commits_app": {}}
+
+
+def collecter(repo: str, tetes_avant: dict[str, str], avant: Optional[dict] = None) -> dict:
     """Mêmes sources que /point, plus les têtes de branches et les commits nouveaux depuis `tetes_avant`.
     Toute erreur (réseau, gh) remonte : rafraichir() garde alors les données."""
     _run(repo, "git", "fetch", "-q", "origin")
@@ -86,7 +117,7 @@ def collecter(repo: str, tetes_avant: dict[str, str]) -> dict:
     commits = {b: nouveaux_commits(repo, b, tetes_avant.get(b))
                for b, sha in heads.items() if tetes_avant and b != "main" and tetes_avant.get(b) != sha}
     return {"membres": membres, "issues": issues, "prs": prs, "retards": retards, "plans": plans,
-            "tetes": heads, "commits": commits}
+            "tetes": heads, "commits": commits, **collecter_appli(os.path.join(repo, "app"), avant or {})}
 
 
 def cache_initial(maintenant: datetime) -> dict:
@@ -194,7 +225,8 @@ def main(argv: list[str]) -> None:
             return donnees
     else:
         def collecteur() -> dict:
-            return collecter(REPO, (memoire["sources"] or {}).get("tetes", {}))
+            avant = memoire["sources"] or {}
+            return collecter(REPO, avant.get("tetes", {}), avant)
 
         calculer = calcul.construire
 

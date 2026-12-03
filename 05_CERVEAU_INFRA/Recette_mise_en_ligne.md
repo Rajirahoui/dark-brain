@@ -13,10 +13,10 @@
 | front + fonctions serveur JavaScript/Python | plateforme qui déploie front + fonctions depuis le repo |
 | serveur qui tourne en continu (Node, Python, PHP, Java) + base | plateforme d'applications ou serveur de l'école |
 
-Règle : celle qui se branche sur `Rajirahoui/dark-brain`, dossier `app/`, et déploie **à chaque fusion sur `main`**. Le tableau complet besoin → stack → hébergement est dans `00_CERVEAU_MERE/04_Choix_de_stack.md`.
+Règle : celle qui se branche sur `Rajirahoui/Nuit-de-l-info-2026` (cloné dans `app/`), et déploie **à chaque fusion sur `main`**. Le tableau complet besoin → stack → hébergement est dans `00_CERVEAU_MERE/04_Choix_de_stack.md`.
 
 ## Étapes
-1. Créer le projet sur l'hébergeur, racine `app/`, branche `main`. Les étapes manuelles (compte, autorisation GitHub) : `wizard` peut en faire un pas-à-pas.
+1. Créer le projet sur l'hébergeur, repo `Rajirahoui/Nuit-de-l-info-2026`, racine du repo, branche `main`. Les étapes manuelles (compte, autorisation GitHub) : `wizard` peut en faire un pas-à-pas.
 2. Déployer la page vide **avant 18h** : on découvre les problèmes tôt.
 3. Variables d'environnement sur l'hébergeur (jamais dans le repo).
 4. Écrire l'URL publique dans l'issue « Sujet NDLI 2026 », fermer la tâche « Mise en ligne ».

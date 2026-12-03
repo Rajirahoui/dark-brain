@@ -1,3 +1,4 @@
 #!/bin/sh
-# Bloque tout push (même fait à la main) si le garde-fou trouve une donnée perso : le repo est public.
-exec bash "$(git rev-parse --show-toplevel)/scripts/check.sh"
+# Bloque tout push (même fait à la main) si le garde-fou trouve une donnée perso : les repos sont publics.
+# check.sh est cherché à côté du hook : le même hook protège dark-brain et app/ (core.hooksPath absolu posé par /setup).
+exec bash "$(cd "$(dirname "$0")/.." && pwd)/scripts/check.sh"

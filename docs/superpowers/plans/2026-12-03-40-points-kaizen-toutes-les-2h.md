@@ -2,7 +2,7 @@
 
 Issue: #40
 
-- [ ] Créer `KAIZEN.md` dans l'appli avec le point de 19h (rattrapé à 20h)
+- [x] Créer `KAIZEN.md` dans l'appli avec le point de 19h (rattrapé à 20h)
 - [ ] Point de 21h avec l'équipe
 - [ ] Point de 23h
 - [ ] Point de 1h

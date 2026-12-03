@@ -8,4 +8,4 @@ Issue: #14
 - [x] Prévoir le repli propre si l'API tombe ou si la clé manque, sans erreur brute (testé)
 - [x] Brancher la route `src/app/api/ia/` sur cette fonction
 - [ ] Mettre la clé dans les variables d'environnement Vercel et tester un appel en ligne
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

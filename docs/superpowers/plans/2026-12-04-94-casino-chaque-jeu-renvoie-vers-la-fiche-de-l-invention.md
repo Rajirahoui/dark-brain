@@ -7,4 +7,4 @@ Issue: #94
 - [x] « Jouer cette carte » mène à la course
 - [x] « Tenter sa chance » depuis chaque salle
 - [x] Jouer chaque jeu dans le navigateur et ouvrir une fiche
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

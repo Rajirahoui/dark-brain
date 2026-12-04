@@ -6,4 +6,4 @@ Issue: #136
 - [x] Styles TCG : cadre par grade, reflet holographique Légendaire et Mythique, mouvement réduit respecté
 - [x] La collection affiche ses cartes en CarteTCG
 - [x] Vérifier dans le navigateur, mobile et desktop
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

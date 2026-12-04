@@ -55,6 +55,135 @@ const dureeBandeau = texte => Math.max(2500, 45 * texte.length);
 const duree = partition => Math.max(...partition.map(([, t, d]) => t + d)) + 0.1;
 const attendre = ms => new Promise(fin => setTimeout(fin, ms));
 
+// Fiesta du 100 % : déroulé en secondes depuis le lancement. Intro (sirène), groove acide, montée, drop.
+const FIESTA = { bpm: 140, intro: 2, mesuresA: 8, mesuresMontee: 2, mesuresDrop: 12 };
+FIESTA.temps = 60 / FIESTA.bpm;
+FIESTA.mesure = FIESTA.temps * 4;
+FIESTA.montee = FIESTA.intro + FIESTA.mesuresA * FIESTA.mesure;
+FIESTA.drop = FIESTA.montee + FIESTA.mesuresMontee * FIESTA.mesure;
+FIESTA.fin = FIESTA.drop + FIESTA.mesuresDrop * FIESTA.mesure;
+FIESTA.duree = FIESTA.fin + 2.5;
+
+// Techno acide originale, tout synthétisé : grosse caisse, charleston, claps, basse acide à filtre résonant,
+// montée avec roulement de caisse claire et souffle, puis drop avec accords et arpèges. Compressée, à fond.
+function jouerTechno(ctx, moteur) {
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -12;
+  comp.ratio.value = 8;
+  comp.attack.value = 0.003;
+  comp.release.value = 0.1;
+  const sortie = ctx.createGain();
+  sortie.gain.value = 1;
+  comp.connect(sortie).connect(ctx.destination);
+  moteur.fiestaSortie = sortie;
+  const bruit = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const canal = bruit.getChannelData(0);
+  for (let i = 0; i < canal.length; i++) canal[i] = Math.random() * 2 - 1;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  const env = (g, t, v, d) => { g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); };
+  const tonalite = (n, t, d, onde, v, coupure) => {
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type = onde; o.frequency.value = hz(n); env(g, t, v, d);
+    let x = o.connect(g);
+    if (coupure) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = coupure; f.Q.value = 6; x = x.connect(f); }
+    x.connect(comp); o.start(t); o.stop(t + d + 0.02);
+  };
+  const souffle = (t, d, v, type, freq) => {
+    const s = ctx.createBufferSource(); const f = ctx.createBiquadFilter(); const g = ctx.createGain();
+    s.buffer = bruit; f.type = type; f.frequency.value = freq; env(g, t, v, d);
+    s.connect(f).connect(g).connect(comp); s.start(t); s.stop(t + d + 0.02);
+  };
+  const kick = (t, v = 1) => {
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.1); env(g, t, v, 0.4);
+    o.connect(g).connect(comp); o.start(t); o.stop(t + 0.45);
+  };
+  const acide = (n, t, d, accent, ouverture) => {
+    const o = ctx.createOscillator(); const f = ctx.createBiquadFilter(); const g = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = hz(n);
+    f.type = 'lowpass'; f.Q.value = 16;
+    const base = 250 + 1800 * ouverture;
+    f.frequency.setValueAtTime(base + (accent ? 3000 : 1200), t);
+    f.frequency.exponentialRampToValueAtTime(base, t + d);
+    const v = accent ? 0.3 : 0.18;
+    g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d * 0.8); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(f).connect(g).connect(comp); o.start(t); o.stop(t + d + 0.02);
+  };
+  const charleston = (t, s) => {
+    souffle(t, 0.025, s % 2 ? 0.1 : 0.18, 'highpass', 10000);
+    if (s % 4 === 2) souffle(t, 0.12, 0.3, 'highpass', 6000);
+  };
+  const clap = (t, v) => { souffle(t, 0.18, v, 'bandpass', 1500); souffle(t + 0.012, 0.12, v * 0.6, 'bandpass', 2200); };
+
+  const ACIDE = [33, 33, 45, 33, 36, 33, 43, 33, 33, 45, 33, 40, 33, 43, 45, 36];
+  const ACCENTS = [1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0];
+  const TRANSPO = [0, -4, 3, -2];  // la m, fa, do, sol
+  const ACCORDS = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]];
+  const pas = FIESTA.mesure / 16;
+  const t0 = ctx.currentTime + 0.05;
+
+  // Intro : sirène qui monte + grosses caisses qui accélèrent.
+  const sir = ctx.createOscillator(); const gs = ctx.createGain();
+  sir.type = 'sawtooth'; sir.frequency.setValueAtTime(220, t0); sir.frequency.exponentialRampToValueAtTime(1760, t0 + FIESTA.intro);
+  gs.gain.setValueAtTime(0.05, t0); gs.gain.linearRampToValueAtTime(0.25, t0 + FIESTA.intro - 0.1); gs.gain.linearRampToValueAtTime(0, t0 + FIESTA.intro);
+  sir.connect(gs).connect(comp); sir.start(t0); sir.stop(t0 + FIESTA.intro + 0.05);
+  for (let i = 0, t = t0; t < t0 + FIESTA.intro - 0.05; i++, t += 0.25 / (1 + i / 6)) kick(t, 0.8);
+
+  // Groove acide : le filtre s'ouvre mesure après mesure.
+  const a = t0 + FIESTA.intro;
+  for (let m = 0; m < FIESTA.mesuresA; m++) {
+    for (let s = 0; s < 16; s++) {
+      const t = a + (m * 16 + s) * pas;
+      if (s % 4 === 0) kick(t);
+      charleston(t, s);
+      if (m >= 2 && (s === 4 || s === 12)) clap(t, 0.6);
+      acide(ACIDE[s] + TRANSPO[m % 4], t, pas * 0.95, ACCENTS[s], m / FIESTA.mesuresA);
+    }
+  }
+
+  // Montée : roulement qui accélère, acide qui grimpe d'une octave, souffle qui s'ouvre.
+  const mt = t0 + FIESTA.montee;
+  const n = FIESTA.mesuresMontee * 16;
+  for (let i = 0; i < n; i++) {
+    const t = mt + i * pas;
+    const frac = i / n;
+    const div = frac < 0.25 ? 4 : frac < 0.5 ? 2 : 1;
+    if (i % div === 0) souffle(t, 0.1, 0.25 + 0.5 * frac, 'bandpass', 1200 + 2500 * frac);
+    if (frac >= 0.75) souffle(t + pas / 2, 0.05, 0.7, 'bandpass', 3500);
+    acide(ACIDE[i % 16] + 12 * Math.floor(frac * 2), t, pas * 0.9, 1, frac);
+  }
+  const r = ctx.createBufferSource(); const rf = ctx.createBiquadFilter(); const rg = ctx.createGain();
+  r.buffer = bruit; r.loop = true; rf.type = 'bandpass'; rf.Q.value = 3;
+  rf.frequency.setValueAtTime(400, mt); rf.frequency.exponentialRampToValueAtTime(9000, t0 + FIESTA.drop);
+  rg.gain.setValueAtTime(0.05, mt); rg.gain.linearRampToValueAtTime(0.6, t0 + FIESTA.drop - 0.02); rg.gain.linearRampToValueAtTime(0, t0 + FIESTA.drop);
+  r.connect(rf).connect(rg).connect(comp); r.start(mt); r.stop(t0 + FIESTA.drop + 0.05);
+
+  // Drop : tout à fond, accords en stabs, arpège au-dessus.
+  const d = t0 + FIESTA.drop;
+  souffle(d, 2, 0.7, 'lowpass', 5000);
+  for (let m = 0; m < FIESTA.mesuresDrop; m++) {
+    const tr = TRANSPO[m % 4];
+    const accord = ACCORDS[m % 4];
+    for (let s = 0; s < 16; s++) {
+      const t = d + (m * 16 + s) * pas;
+      if (s % 4 === 0) kick(t, 1.1);
+      charleston(t, s);
+      if (s === 4 || s === 12) clap(t, 0.85);
+      acide(ACIDE[s] + tr, t, pas * 0.95, ACCENTS[s], 0.6 + 0.4 * Math.sin(m / FIESTA.mesuresDrop * Math.PI));
+      if ([0, 3, 6, 10, 12].includes(s)) accord.forEach(x => tonalite(x + 12, t, pas * 1.5, 'sawtooth', 0.07, 5000));
+      if (m >= 4) tonalite(accord[s % 3] + 24, t, pas * 0.8, 'square', 0.05, 4000);
+    }
+    if (m % 4 === 0) souffle(d + m * 16 * pas, 1.5, 0.5, 'highpass', 5000);
+  }
+
+  // Coup final.
+  const fin = t0 + FIESTA.fin;
+  kick(fin, 1.2);
+  souffle(fin, 2, 0.7, 'lowpass', 4000);
+  ACCORDS[0].forEach(x => tonalite(x + 12, fin, 2.2, 'sawtooth', 0.12, 3000));
+  tonalite(33, fin, 2.2, 'sawtooth', 0.3, 600);
+}
+
 function creerMoteur() {
   let ctx = null;
   const moteur = { muet: false, actif: false, clips: {}, audio: null };
@@ -136,68 +265,11 @@ function creerMoteur() {
     parler();
   });
 
-  // Cerveau à 100 % : morceau techno original synthétisé, 140 BPM, compressé et à fond.
+  // Cerveau à 100 % : morceau techno original synthétisé, à fond (voir FIESTA pour le déroulé).
   // Se résout à la fin prévue, avec ou sans son (l'animation garde son rythme).
-  moteur.fiesta = (secondes = 24) => {
-    if (ctx && moteur.actif && !moteur.muet) {
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -10;
-      comp.ratio.value = 6;
-      const sortie = ctx.createGain();
-      sortie.gain.value = 1;
-      comp.connect(sortie).connect(ctx.destination);
-      moteur.fiestaSortie = sortie;
-      const bruit = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const canal = bruit.getChannelData(0);
-      for (let i = 0; i < canal.length; i++) canal[i] = Math.random() * 2 - 1;
-      const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-      const env = (g, t, v, d) => { g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); };
-      const tonalite = (n, t, d, onde, v, filtre) => {
-        const o = ctx.createOscillator(); const g = ctx.createGain();
-        o.type = onde; o.frequency.value = hz(n); env(g, t, v, d);
-        let x = o.connect(g);
-        if (filtre) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(filtre, t); f.Q.value = 8; x = x.connect(f); }
-        x.connect(comp); o.start(t); o.stop(t + d + 0.02);
-      };
-      const souffle = (t, d, v, type, freq) => {
-        const s = ctx.createBufferSource(); const f = ctx.createBiquadFilter(); const g = ctx.createGain();
-        s.buffer = bruit; f.type = type; f.frequency.value = freq; env(g, t, v, d);
-        s.connect(f).connect(g).connect(comp); s.start(t); s.stop(t + d + 0.02);
-      };
-      const kick = t => {
-        const o = ctx.createOscillator(); const g = ctx.createGain();
-        o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12); env(g, t, 1, 0.35);
-        o.connect(g).connect(comp); o.start(t); o.stop(t + 0.4);
-      };
-      const t0 = ctx.currentTime + 0.05;
-      // Montée de 2 s : sirène + souffle qui s'ouvre.
-      const sir = ctx.createOscillator(); const gs = ctx.createGain();
-      sir.type = 'sawtooth'; sir.frequency.setValueAtTime(220, t0); sir.frequency.exponentialRampToValueAtTime(1760, t0 + 2);
-      gs.gain.setValueAtTime(0.05, t0); gs.gain.linearRampToValueAtTime(0.25, t0 + 1.9); gs.gain.linearRampToValueAtTime(0, t0 + 2);
-      sir.connect(gs).connect(comp); sir.start(t0); sir.stop(t0 + 2.05);
-      for (let i = 0; i < 16; i++) kick(t0 + i * 0.125 * (1 - i / 40));
-      const pas = 60 / 140 / 4;
-      const debut = t0 + 2;
-      const accords = [[45, 57, 60, 64], [41, 53, 57, 60], [48, 55, 60, 64], [43, 55, 59, 62]];  // la m, fa, do, sol
-      const mesures = Math.max(1, Math.floor((secondes - 2) / (pas * 16)));
-      for (let m = 0; m < mesures; m++) {
-        const [basse, ...accord] = accords[m % 4];
-        for (let s = 0; s < 16; s++) {
-          const t = debut + (m * 16 + s) * pas;
-          if (s % 4 === 0) kick(t);
-          if (s % 4 === 2) { souffle(t, 0.06, 0.35, 'highpass', 7000); tonalite(basse, t, pas * 1.8, 'sawtooth', 0.35, 900); }
-          if (s % 2 === 1) souffle(t, 0.03, 0.15, 'highpass', 9000);
-          if (s === 4 || s === 12) souffle(t, 0.18, 0.7, 'bandpass', 1500);
-          if (m >= 2) tonalite(accord[(s * 3 + m) % 3] + 12, t, pas * 0.9, 'square', 0.12, 2500 + 2000 * Math.sin(s / 2));
-          if (m >= 4 && s % 8 === 0) accord.forEach(n => tonalite(n + 12, t, pas * 7, 'sawtooth', 0.06));
-        }
-      }
-      // Coup final.
-      const fin = debut + mesures * 16 * pas;
-      kick(fin); souffle(fin, 1.5, 0.6, 'lowpass', 3000);
-      accords[0].forEach(n => tonalite(n + 12, fin, 2, 'sawtooth', 0.12));
-    }
-    return attendre((secondes + 1) * 1000);
+  moteur.fiesta = () => {
+    if (ctx && moteur.actif && !moteur.muet) jouerTechno(ctx, moteur);
+    return attendre(FIESTA.duree * 1000);
   };
 
   // Touche M : coupe aussi la phrase en cours.
@@ -212,4 +284,4 @@ function creerMoteur() {
   return moteur;
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { OBJECTIFS, nouveaux, planifier, creerMoteur, dureeBandeau };
+if (typeof module !== 'undefined' && module.exports) module.exports = { FIESTA, OBJECTIFS, nouveaux, planifier, creerMoteur, dureeBandeau };

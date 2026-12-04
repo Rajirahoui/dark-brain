@@ -19,6 +19,15 @@ Travailler comme une usine logicielle Toyota : Quality Gate verte, tests, couver
 ## Critères du jury
 - Progression sur le leaderboard : qualité, tests, couverture, commits, Kaizen.
 
+## Ce qui est figé
+
+| Critère | Nous | Max | Pourquoi on ne peut pas monter |
+|---|---|---|---|
+| Pente | 18 | 20 | Elle se calcule à partir de notre 1er calcul de la nuit, qui était à 33/60. Même à 60/60, on ne progresse que de 27 points, et il en faudrait 30. Plafond : 18. |
+| Résilience | 0 | 10 | Elle compte les runs TPS passés du rouge au vert. On n'a jamais été rouge, d'où le bonus +5. Pour avoir les 10, il faudrait casser la CI exprès 4 fois : −5 de bonus, et un risque de −30 si un calcul tombe sur le rouge. Au mieux, +5 net. |
+
+**Décision :** on ne casse pas la CI exprès (règle Andon : une gate rouge, on s'arrête et on répare). Ces deux critères restent tels quels ; l'effort va sur les critères qui bougent encore.
+
 ## Tâches
 - #5 Mise en ligne : créer musee-2046 et déployer une page vide depuis main
 - #7 Brancher le workflow Toyota, SonarCloud et la Quality Gate sur main

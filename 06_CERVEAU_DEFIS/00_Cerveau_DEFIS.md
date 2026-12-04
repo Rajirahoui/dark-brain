@@ -16,10 +16,10 @@ Avant la nuit : lire les défis publiés et pré-sélectionner · 16h45 choix fi
 `/savoir` (règles) · `research` (comprendre un défi technique ; garder les notes hors du repo public si elles citent des sources privées) · `/tache`.
 
 ## Checklist
-- [ ] ≤ 5 défis, choisis avant l'heure limite.
+- [x] ≤ 5 défis, choisis avant l'heure limite.
 - [x] Une fiche par défi, avec modalités de rendu recopiées et un propriétaire.
-- [ ] Chaque défi a ses tâches (label `defi:<nom>`).
-- [ ] Rendu fait et coché dans sa fiche avant 7h.
+- [x] Chaque défi a ses tâches (label `defi:<nom>`).
+- [x] Rendu fait et coché dans sa fiche avant 7h.
 
 ## Fichiers
 - [Recette : traiter un défi](Recette_traiter_un_defi.md)

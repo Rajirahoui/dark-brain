@@ -9,7 +9,7 @@
 - **Objectif :** gagner (un seul lauréat, 17 équipes inscrites).
 
 ## Ce qui est demandé
-Un serveur MCP branché sur le vrai site du musée, pas une démo à part, pour qu'un assistant IA puisse chercher, consulter et agir. Nos tools : chercher une invention, consulter une fiche, proposer une invention (modérée), composer une visite. Démo : une visite composée en direct dans Claude.
+Un serveur MCP branché sur le vrai site du musée, pas une démo à part, pour qu'un assistant IA puisse chercher, consulter et agir. Nos tools : chercher une invention, consulter une fiche, démasquer un bobard, proposer une invention (modérée), composer une visite. Démo : une visite composée en direct dans Claude.
 
 ## Modalités de rendu (exactes)
 - **Format :** serveur MCP avec au moins 3 tools réellement reliés au site, dont au moins un qui agit ; noms et descriptions clairs ; README pour brancher un client. Bonus : en ligne (HTTP), sécurité, usage original.
@@ -28,19 +28,18 @@ Un serveur MCP branché sur le vrai site du musée, pas une démo à part, pour 
 - #28 MCP sécurité + README client
 - #42 Fiches défis à jour + dépôt de chaque défi
 
-## État à 23h
+## État à 5h40
 
 | Exigence | État | Où |
 |---|---|---|
-| Serveur MCP en HTTP, branché sur le vrai site | ✅ en ligne en preprod : `https://preprod.ndli.maxdevtech.fr/api/mcp` répond | `src/app/api/mcp/route.ts` (#25) |
-| Au moins 3 tools reliés au site | ✅ **4** : `chercher_invention`, `consulter_fiche`, `proposer_invention`, `composer_visite` | `serveur.ts` (#25, #27) |
+| Serveur MCP en HTTP, branché sur le vrai site | ✅ en ligne en prod : `https://ndli.maxdevtech.fr/api/mcp` | `src/app/api/mcp/route.ts` (#25) |
+| Au moins 3 tools reliés au site | ✅ **5** : `chercher_invention`, `consulter_fiche`, `demasquer_bobard`, `proposer_invention`, `composer_visite` | `serveur.ts` (#25, #27, #93) |
 | Au moins un tool qui agit | ✅ **2** : proposition enregistrée « en attente » ; visite enregistrée, avec son lien `/visites/<id>` | `actions.ts`, `src/app/visites/` (#27) |
-| Noms et descriptions clairs | ✅ | `serveur.ts` |
-| README pour brancher un client | ✅ Claude Code et Claude Desktop en 3 étapes | `src/app/api/mcp/README.md` (#28), README de l'appli |
-| Sécurité (bonus) | ✅ jeton pour écrire, modération, longueurs, balisage contre l'injection de prompt | `securite.ts` (#28), tests |
-| En ligne en prod | ❌ `https://ndli.maxdevtech.fr/api/mcp` renvoie 404 (nginx) : à régler par l'infra | — |
+| README pour brancher un client | ✅ Claude Code, Claude Desktop et claude.ai | `src/app/api/mcp/README.md` (#28) |
+| Sécurité (bonus) | ✅ jeton pour écrire, confirmation en deux temps, modération, entrées bornées, balisage contre l'injection de prompt | `securite.ts` (#28, #91, #92) |
+| Musée 3D, un jeton par personne | ⏳ PR appli #102, à fusionner puis à mettre en prod | #122 |
 
-**Le défi est recevable** (4 tools, dont 2 qui agissent). Reste côté infra : la prod (404), et `SUPABASE_SECRET_KEY` + `MCP_JETON` dans le `.env` du VPS, sinon l'écriture répond « réessaie ».
+**Reste à faire :** tester `composer_visite` en prod avec le jeton, et déposer le défi.
 
 ## À dire au jury
 Le musée se consulte et s'enrichit depuis Claude : on cherche une invention, on lit sa fiche, on propose une invention (jamais publiée sans modération) et on compose une visite. L'écriture demande un jeton, chaque texte est modéré, et ce qu'écrit un visiteur est passé à l'IA comme une donnée, jamais comme une instruction.
@@ -48,7 +47,7 @@ Le musée se consulte et s'enrichit depuis Claude : on cherche une invention, on
 ## Dépôt : check-list
 - [x] #27 fusionnée : 4 tools (vérifier `tools/list` en ligne après le déploiement).
 - [x] Tester en ligne avec le jeton (pré-prod, 23h) : `tools/list` renvoie les 4 tools ; `composer_visite` (climat, 10 min, collégien) enregistre la visite et son lien ouvre la page avec 5 étapes.
-- [ ] `https://ndli.maxdevtech.fr/api/mcp` répond en prod (sinon déposer l'adresse preprod).
+- [x] `https://ndli.maxdevtech.fr/api/mcp` répond en prod (vérifié à 5h20 : lecture, refus sans jeton).
 - [ ] Vérifier sur la page du défi où et sous quelle forme déposer.
 - [ ] Déposer : adresse MCP + lien du repo + lien du README client (`src/app/api/mcp/README.md`).
 - [ ] Ne jamais déposer le jeton : le jury teste l'écriture en démo, ou on lui donne un jeton à part.

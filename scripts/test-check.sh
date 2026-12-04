@@ -19,6 +19,12 @@ expect "repo propre passe" 0 "$(run)"
 printf '0%s 12 34 56 78\n' 6 > b.txt; git add b.txt
 expect "téléphone bloqué" 1 "$(run)"; git rm -qf b.txt
 
+# Faux positifs : un numéro ne fait jamais partie d'une suite de chiffres plus longue.
+printf 'migration 2026120%s195500_musee.sql, hasard 0.5%s5753926784\n' 3 039845 > b.txt; git add b.txt
+expect "horodatage et décimale passent" 0 "$(run)"; git rm -qf b.txt
+printf 'appel le 0%s12345678 ou (0%s 12 34 56 78)\n' 6 6 > b.txt; git add b.txt
+expect "téléphone collé ou entre parenthèses bloqué" 1 "$(run)"; git rm -qf b.txt
+
 printf 'prenom.nom%sexemple.fr\n' @ > c.txt; git add c.txt
 expect "e-mail bloqué" 1 "$(run)"; git rm -qf c.txt
 

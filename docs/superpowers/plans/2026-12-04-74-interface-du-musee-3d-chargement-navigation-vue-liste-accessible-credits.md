@@ -6,4 +6,4 @@ Issue: #74
 - [x] Tester d'abord `interface/VueListe.tsx` : une section par zone du plan, un vrai lien par élément (`lienDe`), zones vides omises
 - [x] Brancher la vue liste dans `Musee3D.tsx` à la place de la liste de la maquette
 - [x] Vérifier : tests, lint, tsc, build, et au clavier dans le navigateur (avec et sans WebGL)
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

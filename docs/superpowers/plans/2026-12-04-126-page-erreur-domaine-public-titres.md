@@ -5,4 +5,4 @@ Issue: #126
 - [x] Écrire la page d'erreur du musée (error et global-error)
 - [x] Passer les 8 photos en « Domaine public »
 - [x] Ajouter le nom du musée aux titres d'onglet
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

@@ -17,7 +17,7 @@ Avant la nuit : lire les défis publiés et pré-sélectionner · 16h45 choix fi
 
 ## Checklist
 - [ ] ≤ 5 défis, choisis avant l'heure limite.
-- [ ] Une fiche par défi, avec modalités de rendu recopiées et un propriétaire.
+- [x] Une fiche par défi, avec modalités de rendu recopiées et un propriétaire.
 - [ ] Chaque défi a ses tâches (label `defi:<nom>`).
 - [ ] Rendu fait et coché dans sa fiche avant 7h.
 

@@ -12,7 +12,8 @@ for f in .claude/skills/*/SKILL.md; do
   head -n 10 "$f" | grep -q '^description: ' || { echo "KO $f : 'description:' absent du frontmatter"; fail=1; }
 done
 
-if scan '0[1-9]([ .]?[0-9]{2}){4}'; then
+# Jamais au milieu d'une suite de chiffres : un horodatage ou une décimale n'est pas un numéro.
+if scan '(^|[^0-9])0[1-9]([ .]?[0-9]{2}){4}([^0-9]|$)'; then
   echo "KO : numéro de téléphone dans un fichier (repo public). Retire-le ; faux positif → reformule le nombre."; fail=1
 fi
 if scan '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' | grep -v noreply; then

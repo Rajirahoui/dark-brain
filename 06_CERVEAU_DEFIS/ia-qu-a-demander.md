@@ -28,7 +28,7 @@ Un serveur MCP branché sur le vrai site du musée, pas une démo à part, pour 
 - #28 MCP sécurité + README client
 - #42 Fiches défis à jour + dépôt de chaque défi
 
-## État à 5h40
+## État à 5h25
 
 | Exigence | État | Où |
 |---|---|---|

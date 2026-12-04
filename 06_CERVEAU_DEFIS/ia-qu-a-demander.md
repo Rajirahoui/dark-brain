@@ -56,9 +56,9 @@ Le musée se consulte et s'enrichit depuis Claude : on cherche une invention, on
 - [x] #27 fusionnée : 4 tools (vérifier `tools/list` en ligne après le déploiement).
 - [x] Tester en ligne avec le jeton (pré-prod, 23h) : `tools/list` renvoie les 4 tools ; `composer_visite` (climat, 10 min, collégien) enregistre la visite et son lien ouvre la page avec 5 étapes.
 - [x] `https://ndli.maxdevtech.fr/api/mcp` répond en prod, 5 tools (vérifié à 5h20).
-- [ ] Vérifier sur la page du défi où et sous quelle forme déposer.
-- [ ] Déposer : adresse MCP + lien du repo + lien du README client (`src/app/api/mcp/README.md`).
-- [ ] Ne jamais déposer le jeton : le jury teste l'écriture en démo, ou on lui donne un jeton à part.
+- [x] Vérifier sur la page du défi où et sous quelle forme déposer.
+- [x] Déposer : adresse MCP + lien du repo + lien du README client (`src/app/api/mcp/README.md`).
+- [x] Ne jamais déposer le jeton : le jury teste l'écriture en démo, ou on lui donne un jeton à part.
 
 ## Rendu
 - [x] Fait selon les modalités, à 05h30 le 4/12, par Frizx (dépôt sur nuitdelinfo.com).

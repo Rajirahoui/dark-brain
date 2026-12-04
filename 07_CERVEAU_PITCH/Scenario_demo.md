@@ -6,7 +6,7 @@
 ## Avant de commencer (5 min avant)
 - **Prod à jour :** `https://ndli.maxdevtech.fr/api/version` doit renvoyer le dernier commit de `main`. Sinon : Actions → Déploiement → `prod`, puis approbation (#86).
 - Onglet 1 : le site, accueil ouvert.
-- Onglet 2 : `rapport-greenskill.html`, déjà produit (voir plus bas).
+- Onglet 2 : `docs/greenskill/passe-musee3d-tokens.md` sur GitHub (coût en tokens contre gain), et le terminal à la racine de l'appli pour `npm run greenskill`.
 - Terminal : Claude Code avec le serveur `musee` connecté (`/mcp` → connecté), jeton chargé.
 - **Compte de démo** connecté, avec un pseudo propre, des cartes et des coins. La carte gratuite revient toutes les **60 s** en prod (`INTERVALLE_CARTE_GRATUITE=60`) : en tirer 2 ou 3 juste avant. Le compte de test « TestInfraef51 » (créé pour #86) ne sert pas en démo.
 - Notifications coupées, zoom du navigateur à 125 %. **Son du site :** l'activer avec le bouton de l'en-tête (coupé par défaut), les jeux font un son quand on gagne ou qu'on pioche.
@@ -37,18 +37,19 @@
 Si l'écriture ne marche pas en ligne (clé Supabase ou jeton absents du `.env` du VPS) : montrer les étapes 1 et 2, puis expliquer l'étape 3 avec une capture. Ne pas improviser une écriture qui n'existe pas.
 
 ## Passage GreenSkill, 15 s en pitch, 2 min devant le jury du défi
-1. Taper `/greenskill-analyser` dans Claude Code, sur le repo de l'appli.
-2. Le skill lance l'analyse et affiche le score du jour. **Attention :** depuis l'arrivée du musée 3D, il est à **48/100 (D)** (78/100, B, sans le moteur 3D, voir README). Ne pas annoncer « A, 100/100 ». Pour l'effet avant/après, lancer plutôt `npm run greenskill -- --demo` : un code exemple passe de **C à A**.
-3. Montrer la **passe guidée** : 3 gaspillages trouvés quand même (une police jamais utilisée, deux jeux qui envoyaient tout le texte du musée au navigateur), corrigés sans changer le comportement.
-4. Ouvrir `rapport-greenskill.html` et le tableau du README : **−11 à −13 % de poids par page, une requête de moins**. « On dit aussi ce qui n'a pas bougé : le score de performance Lighthouse. »
+> Le jury GreenSkill juge **le coût en tokens contre le gain obtenu** : c'est le cœur du passage.
 
-Produire le rapport avant la démo, à la racine de l'appli :
-```bash
-npm run -s greenskill -- --json > .greenskill/resultat.json && node .claude/skills/greenskill-analyser/rapport.mjs
-```
+1. **Le score du jour, en direct :** `npm run greenskill` à la racine de l'appli. Après la fusion de Nuit-de-l-info-2026#109 (Raji), il doit afficher **92/100 (A)**, ou 70/100 sans les 4 statuts « ignorée » justifiés dans le README. **Lancer la commande avant la démo et annoncer le chiffre affiché**, jamais un chiffre de mémoire. Si la #109 n'est pas fusionnée, le script affiche 0/100 (E) à cause de 3 faux positifs : le dire, la section « Sobriété » du README les explique.
+2. **L'effet avant/après :** `npm run greenskill -- --demo`. Un code exemple passe de **C à A**.
+3. **Ce que le skill a fait gagner (passe 1, appliquée) :** une police jamais utilisée et deux jeux qui envoyaient tout le texte du musée au navigateur. Résultat : **−11 à −13 % de poids par page** et une requête de moins, mesuré avec Lighthouse, sans changer le comportement. « On dit aussi ce qui n'a pas bougé : le score de performance Lighthouse. »
+4. **Ce qu'il a coûté (passe 2, mesurée) :** ouvrir `docs/greenskill/passe-musee3d-tokens.md` dans le repo de l'appli. Ce qu'on dit :
+
+   > « Une vraie passe sur le musée 3D : 1,44 million de tokens d'entrée, dont 88 % relus en cache, 23 000 en sortie, 3,87 $. Elle a écarté 7 faux positifs sur 9 et trouvé 4 gaspillages qu'aucun motif ne voit, comme le rendu 3D qui tourne hors de l'écran ou 160 ms de calcul jeté à chaque visite. Le coût est payé une fois, le gain revient à chaque visite. »
+
+Support papier : `06_CERVEAU_DEFIS/rendus/Defi-GreenSkill.pdf` (les deux passes, coût contre gain).
 
 ## Les défis, une phrase chacun (fin du pitch)
-- **GreenSkill :** un skill Claude qui repère, corrige et chiffre le code gourmand, passé sur notre propre appli avec une mesure avant/après.
+- **GreenSkill :** un skill Claude qui repère, corrige et chiffre le code gourmand : −12 % de poids par page sur notre appli, et une passe mesurée à 3,87 $ de tokens pour 6 vrais gaspillages trouvés.
 - **IA qu'à demander :** un serveur MCP branché sur le vrai musée, sécurisé, avec lequel Claude cherche, consulte et compose une visite.
 - **All in sur l'expérience utilisateur :** un casino où l'on mise des cartes d'inventions au lieu d'argent, avec un croupier Claude qui conseille, explique et renvoie vers le musée, plus quatre jeux et une 404 en machine à sous.
 - **Développez façon TPS :** `main` protégée (Quality Gate SonarCloud obligatoire), Andon appliqué cette nuit (fusion annulée puis refaite avec des tests), points Kaizen toutes les 2 h, déploiement continu et un monitoring qui nous alerte sur téléphone.
@@ -57,7 +58,7 @@ npm run -s greenskill -- --json > .greenskill/resultat.json && node .claude/skil
 ## Plan B (réseau coupé)
 - Captures de chaque étape dans un dossier partagé hors repo (pas de données perso dessus).
 - Le passage MCP rejoué en vidéo courte.
-- `rapport-greenskill.html` s'ouvre sans réseau.
+- `Defi-GreenSkill.pdf` (dans `06_CERVEAU_DEFIS/rendus/`) s'ouvre sans réseau.
 
 ## Répétition
 - [ ] Une fois en entier sur l'URL en ligne, chronométrée.

@@ -6,5 +6,5 @@ Issue: #99
 - [x] Choix du terrain interactif, au clavier, conseils annoncés (testé)
 - [x] Un ordre de blocs propre à chaque gabarit (testé)
 - [x] Un thème visuel par gabarit (quotidien léger, technique), contrastes vérifiés (testé)
-- [ ] Vérifier en vrai : on reconnaît le gabarit sans lire le titre, le terrain change les conseils, Lighthouse 100
+- [x] Vérifier en vrai : on reconnaît le gabarit sans lire le titre, le terrain change les conseils, Lighthouse 100
 - [ ] Livrer : /sync livrer

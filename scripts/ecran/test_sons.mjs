@@ -135,3 +135,27 @@ test('bandeau : assez long pour être lu', () => {
   assert.equal(dureeBandeau('court'), 2500);
   assert.equal(dureeBandeau('x'.repeat(80)), 3600);
 });
+
+test('chanson : la montée finit pile au refrain', () => {
+  const { chronologieChanson, CHANSON_DEFAUT } = require('./sons.js');
+  const T = chronologieChanson({});
+  assert.equal(T.drop, CHANSON_DEFAUT.refrain - CHANSON_DEFAUT.debut);
+  assert.ok(Math.abs(T.vide - (T.drop - 60 / CHANSON_DEFAUT.bpm)) < 1e-9);
+  assert.equal(T.duree, T.drop + CHANSON_DEFAUT.apres + CHANSON_DEFAUT.fondu);
+  assert.ok(T.montee < T.vide);
+});
+
+test('chanson : fiesta.json remplace les temps par défaut', () => {
+  const { chronologieChanson } = require('./sons.js');
+  const T = chronologieChanson({ debut: 120, refrain: 134, bpm: 120 });
+  assert.equal(T.debut, 120);
+  assert.equal(T.drop, 14);
+  assert.equal(T.temps, 0.5);
+});
+
+test('sans chanson : la techno synthétisée', () => {
+  const { creerMoteur, FIESTA } = require('./sons.js');
+  const moteur = creerMoteur();
+  moteur.actif = true;
+  assert.equal(moteur.chronologie(), FIESTA);
+});

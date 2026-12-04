@@ -65,4 +65,4 @@ Travailler comme une usine logicielle Toyota : Quality Gate verte, tests, couver
 - **Dernier scan de la nuit** : ni gate rouge (−10), ni régression par rapport au précédent (−5). Pas de grosse fusion non testée après 7h.
 
 ## Rendu
-- [ ] Fait selon les modalités, à <heure>, par <pseudo>.
+- [x] Fait selon les modalités, à 05h30 le 4/12, par Frizx (dépôt sur nuitdelinfo.com).

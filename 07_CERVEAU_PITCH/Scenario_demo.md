@@ -56,7 +56,7 @@ Support papier : `06_CERVEAU_DEFIS/rendus/Defi-GreenSkill.pdf` (les deux passes,
 - **Description Produit Caméléon :** une fiche Decathlon qui change de mise en page selon l'article et de contenu selon le niveau du visiteur, avec des avis triés par l'IA et une carte sport achetée avec les coins du casino.
 
 ## Plan B (réseau coupé)
-- Captures de chaque étape dans un dossier partagé hors repo (pas de données perso dessus).
+- Captures de chaque étape dans un dossier partagé hors repo (pas de données perso dessus). **Fait** (4/12, 5h50) : 10 captures dans l'ordre du scénario, avec l'antisèche PDF et les rendus des défis, dans le dossier « pitch » de Maxence.
 - Le passage MCP rejoué en vidéo courte.
 - `Defi-GreenSkill.pdf` (dans `06_CERVEAU_DEFIS/rendus/`) s'ouvre sans réseau.
 

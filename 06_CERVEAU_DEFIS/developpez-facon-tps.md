@@ -4,7 +4,7 @@
 
 - **Partenaire :** Toyota Motor Manufacturing France
 - **Lien :** https://www.nuitdelinfo.com/defis/01a22d66-47a5-78af-bc8f-61b1e59273e3
-- **Propriétaire :** à définir : responsable `06_CERVEAU_DEFIS` (aucun profil encore), via #42
+- **Propriétaire :** Raji (#7, #8, #40) ; fiche tenue par Aya en renfort via #42
 - **Label des tâches :** `defi:developpez-facon-tps`
 - **Objectif :** palier P1 (13 équipes inscrites).
 
@@ -19,12 +19,48 @@ Travailler comme une usine logicielle Toyota : Quality Gate verte, tests, couver
 ## Critères du jury
 - Progression sur le leaderboard : qualité, tests, couverture, commits, Kaizen.
 
+## Ce qui est figé
+
+| Critère | Nous | Max | Pourquoi on ne peut pas monter |
+|---|---|---|---|
+| Pente | 18 | 20 | Elle se calcule à partir de notre 1er calcul de la nuit, qui était à 33/60. Même à 60/60, on ne progresse que de 27 points, et il en faudrait 30. Plafond : 18. |
+| Résilience | 0 | 10 | Elle compte les runs TPS passés du rouge au vert. On n'a jamais été rouge, d'où le bonus +5. Pour avoir les 10, il faudrait casser la CI exprès 4 fois : −5 de bonus, et un risque de −30 si un calcul tombe sur le rouge. Au mieux, +5 net. |
+
+**Décision :** on ne casse pas la CI exprès (règle Andon : une gate rouge, on s'arrête et on répare). Ces deux critères restent tels quels ; l'effort va sur les critères qui bougent encore.
+
 ## Tâches
 - #5 Mise en ligne : créer musee-2046 et déployer une page vide depuis main
 - #7 Brancher le workflow Toyota, SonarCloud et la Quality Gate sur main
 - #8 Vitest + rapport de couverture LCOV dans la CI
 - #40 Points Kaizen toutes les 2h
 - #42 Fiches défis à jour + dépôt de chaque défi
+
+## État à 0h35 (leaderboard du scan de 0h23)
+**6e sur 34, 91,51 points, éligible.** Le 1er a 94,66. Calcul : `scoring/scoring.py` du repo `Haingue/nuitdelinfo2026`, lu ligne à ligne.
+
+| Critère | Nous | Max | Lecture |
+|---|---|---|---|
+| Qualité : Quality Gate verte, maintenabilité A, sécurité A, couverture 88 %, 0 vulnérabilité de dépendance | 60 | 60 | au maximum |
+| Pente (qualité finale − qualité au 1er scan, 33) | 18 | 20 | plafonnée par notre 1er scan : ne bouge plus |
+| Résilience (runs Toyota rouges repassés au vert) | 0 | 10 | jamais rouge : on ne casse pas `main` exprès |
+| Heijunka (régularité des commits, entropie par heure) | 8,51 | 10 | rush de 20h à 22h (52 à 58 commits/h), puis 13 à 23h |
+| Bonus « jamais rouge » | +5 | +5 | à garder jusqu'au bout |
+
+**Éligible = au moins 20 commits (183) ET Quality Gate verte au scan.** Au scan de 23h04, la gate était rouge (couverture du nouveau code) : inéligible et 49,67 points. Repassée au vert depuis.
+
+## Modalités : vérification
+- [x] Repo public `Rajirahoui/Nuit-de-l-info-2026`, actif depuis l'inscription.
+- [x] Fichier d'appel `.github/workflows/appeler-tps-challenge.yml` : équipe « Les Cafards du Net », empreinte d'identité reconnue (`identity.ok`).
+- [x] `main` protégée : checks obligatoires « Build » et « Lint + tests » ; « Lint + tests » contient la Quality Gate SonarCloud de la PR, donc le merge est bloqué si elle est rouge.
+- [x] Secret `SONAR_TOKEN` posé.
+- [x] Plus de 20 commits sur la nuit (183 à 0h35).
+- [x] Vitest + couverture LCOV (`@vitest/coverage-v8`, même version que Vitest), envoyée à SonarCloud.
+- [ ] Points Kaizen toutes les 2 h dans `KAIZEN.md` : 21h et 23h à compléter (#40).
+
+## Pour finir en tête
+- **Fusionner régulièrement jusqu'à 7h** (environ 20 commits/h sur `main`), pas de rush final : Heijunka vers 9,5.
+- **Andon** : une gate rouge se répare avant tout, et en moins de 30 min.
+- **Dernier scan de la nuit** : ni gate rouge (−10), ni régression par rapport au précédent (−5). Pas de grosse fusion non testée après 7h.
 
 ## Rendu
 - [ ] Fait selon les modalités, à <heure>, par <pseudo>.

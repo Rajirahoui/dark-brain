@@ -27,10 +27,6 @@ Un serveur MCP branché sur le vrai site du musée, pas une démo à part, pour 
 - #27 MCP actions : proposer une invention + composer une visite
 - #28 MCP sécurité + README client
 - #42 Fiches défis à jour + dépôt de chaque défi
-- #86 Mettre main en prod et vérifier le .env de prod
-- #91 Confirmation en deux temps avant toute écriture
-- #92 Brancher la protection contre l'injection de prompt et borner les entrées
-- #93 Tool demasquer_bobard et liens cliquables vers les fiches
 
 ## État à 23h
 
@@ -42,29 +38,24 @@ Un serveur MCP branché sur le vrai site du musée, pas une démo à part, pour 
 | Noms et descriptions clairs | ✅ | `serveur.ts` |
 | README pour brancher un client | ✅ Claude Code et Claude Desktop en 3 étapes | `src/app/api/mcp/README.md` (#28), README de l'appli |
 | Sécurité (bonus) | ✅ jeton pour écrire, modération, longueurs, balisage contre l'injection de prompt | `securite.ts` (#28), tests |
-| En ligne en prod | ✅ depuis 00h40 : `initialize` répond en prod (commit `cf2f9f4`, en retard sur `main` : #86) | — |
+| En ligne en prod | ❌ `https://ndli.maxdevtech.fr/api/mcp` renvoie 404 (nginx) : à régler par l'infra | — |
 
-**Le défi est recevable** (4 tools, dont 2 qui agissent). Reste côté infra : `SUPABASE_SECRET_KEY` + `MCP_JETON` dans le `.env` de **prod** (testé seulement en pré-prod), sinon l'écriture répond « réessaie » (#86).
+**Le défi est recevable** (4 tools, dont 2 qui agissent). Reste côté infra : la prod (404), et `SUPABASE_SECRET_KEY` + `MCP_JETON` dans le `.env` du VPS, sinon l'écriture répond « réessaie ».
 
-## Audit 00h55 : pas à 100 %
-Relu contre le texte officiel ; tools appelés en ligne sur pré-prod et prod.
+## État à 5h20 (vérifié en prod par Johan)
 
-| Critère officiel | État | Tâche |
-|---|---|---|
-| Confirmation avant une action sensible | ❌ une phrase dans la description de `proposer_invention`, rien pour `composer_visite`, rien côté serveur | #91 |
-| Protection contre l'injection de prompt | ❌ `commeDonnee()` n'est appelée nulle part, alors que les README l'annoncent | #92 |
-| Vérification des entrées | ⚠️ `id` et `motCle` sans longueur max ; `consulter_fiche` renvoie l'id brut à l'IA | #92 |
-| Usage malin, effet « waouh » | ❌ rien d'inattendu (`prompts/list`, `resources/list` vides) | #93 |
-| README | ⚠️ deux README qui divergent ; parle de nginx, c'est Apache | #92 |
+- La prod sert `50a58ee`, qui contient la confirmation en deux temps et la protection contre l'injection (#91, #92) : le déploiement en attente signalé à 4h15 est passé.
+- `https://ndli.maxdevtech.fr/api/mcp` répond : `tools/list` renvoie les **5** tools (`demasquer_bobard` en plus, #93).
+- Lecture sans jeton : `demasquer_bobard` sur « téléportation » répond « Bobard démasqué ».
+- Écriture sans jeton refusée : `composer_visite` répond qu'il faut un jeton (`Authorization: Bearer`).
 
 ## À dire au jury
-Le musée se consulte et s'enrichit depuis Claude : on cherche une invention, on lit sa fiche, on propose une invention (jamais publiée sans modération) et on compose une visite. L'écriture demande un jeton, chaque texte est modéré, et ce qu'écrit un visiteur est passé à l'IA comme une donnée, jamais comme une instruction (vrai seulement après #92).
+Le musée se consulte et s'enrichit depuis Claude : on cherche une invention, on lit sa fiche, on propose une invention (jamais publiée sans modération) et on compose une visite. L'écriture demande un jeton, chaque texte est modéré, et ce qu'écrit un visiteur est passé à l'IA comme une donnée, jamais comme une instruction.
 
 ## Dépôt : check-list
 - [x] #27 fusionnée : 4 tools (vérifier `tools/list` en ligne après le déploiement).
 - [x] Tester en ligne avec le jeton (pré-prod, 23h) : `tools/list` renvoie les 4 tools ; `composer_visite` (climat, 10 min, collégien) enregistre la visite et son lien ouvre la page avec 5 étapes.
-- [x] `https://ndli.maxdevtech.fr/api/mcp` répond en prod (00h40).
-- [ ] Écriture testée en prod avec le jeton, après #86.
+- [x] `https://ndli.maxdevtech.fr/api/mcp` répond en prod, 5 tools (vérifié à 5h20).
 - [ ] Vérifier sur la page du défi où et sous quelle forme déposer.
 - [ ] Déposer : adresse MCP + lien du repo + lien du README client (`src/app/api/mcp/README.md`).
 - [ ] Ne jamais déposer le jeton : le jury teste l'écriture en démo, ou on lui donne un jeton à part.

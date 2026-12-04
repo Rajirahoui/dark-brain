@@ -43,11 +43,13 @@ Travailler comme une usine logicielle Toyota : Quality Gate verte, tests, couver
 |---|---|---|---|
 | Qualité : Quality Gate verte, maintenabilité A, sécurité A, couverture 88 %, 0 vulnérabilité de dépendance | 60 | 60 | au maximum |
 | Pente (qualité finale − qualité au 1er scan, 33) | 18 | 20 | plafonnée par notre 1er scan : ne bouge plus |
-| Résilience (runs Toyota rouges repassés au vert) | 0 | 10 | jamais rouge : on ne casse pas `main` exprès |
-| Heijunka (régularité des commits, entropie par heure) | 8,51 | 10 | rush de 20h à 22h (52 à 58 commits/h), puis 13 à 23h |
-| Bonus « jamais rouge » | +5 | +5 | à garder jusqu'au bout |
+| Résilience (runs Toyota rouges repassés au vert) | 2,5 | 10 | une reprise (gate rouge de 1h06, réparée par Andon) |
+| Heijunka (régularité des commits, entropie par heure) | 9,3 | 10 | rythme plus régulier depuis minuit |
+| Bonus « jamais rouge » | 0 | +5 | perdu à la gate rouge de 1h06 |
 
 **Éligible = au moins 20 commits (183) ET Quality Gate verte au scan.** Au scan de 23h04, la gate était rouge (couverture du nouveau code) : inéligible et 49,67 points. Repassée au vert depuis.
+
+**Scan de 5h15 (vérifié par Johan à 5h20) :** éligible, **89,8 points, 19e sur 60**, 433 commits, couverture 97,4 %, 0 code smell, identité reconnue.
 
 ## Modalités : vérification
 - [x] Repo public `Rajirahoui/Nuit-de-l-info-2026`, actif depuis l'inscription.
@@ -56,7 +58,7 @@ Travailler comme une usine logicielle Toyota : Quality Gate verte, tests, couver
 - [x] Secret `SONAR_TOKEN` posé.
 - [x] Plus de 20 commits sur la nuit (183 à 0h35).
 - [x] Vitest + couverture LCOV (`@vitest/coverage-v8`, même version que Vitest), envoyée à SonarCloud.
-- [ ] Points Kaizen toutes les 2 h dans `KAIZEN.md` : 21h et 23h à compléter (#40).
+- [x] Points Kaizen toutes les 2 h dans `KAIZEN.md` : 19h, 21h, 23h, 1h, 3h et 5h écrits (#40 fermée). Reste celui de 7h, avant 7h02.
 
 ## Pour finir en tête
 - **Fusionner régulièrement jusqu'à 7h** (environ 20 commits/h sur `main`), pas de rush final : Heijunka vers 9,5.

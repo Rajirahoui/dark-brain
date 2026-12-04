@@ -187,6 +187,14 @@ def creer_serveur(port: int, cache: dict, page: str) -> ThreadingHTTPServer:
                 with open(os.path.join(os.path.dirname(page), "voix", chemin[len("/voix/"):]), "rb") as f:
                     corps = f.read()
                 type_ = "audio/mpeg"
+            elif chemin == "/musique/fiesta.json" and not os.path.isfile(os.path.join(os.path.dirname(page), "musique", "fiesta.json")):
+                corps, type_ = b"{}", "application/json; charset=utf-8"  # réglages optionnels : temps par défaut
+            elif chemin.startswith("/musique/") and re.fullmatch(r"[a-z0-9_-]+\.(mp3|json)", chemin[len("/musique/"):]) \
+                    and os.path.isfile(os.path.join(os.path.dirname(page), "musique", chemin[len("/musique/"):])):
+                # Chanson de la fiesta : fichier local, ignoré par git (repo public, musique sous droits).
+                with open(os.path.join(os.path.dirname(page), "musique", chemin[len("/musique/"):]), "rb") as f:
+                    corps = f.read()
+                type_ = "audio/mpeg" if chemin.endswith(".mp3") else "application/json; charset=utf-8"
             elif chemin == "/data.json":
                 corps, type_ = json.dumps(cache, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
             else:

@@ -6,3 +6,6 @@ __pycache__/
 .impeccable/config.local.json
 scripts/ecran/voix/
 /app/
+
+# Chanson de la fiesta de l'écran : locale seulement (musique sous droits, repo public)
+scripts/ecran/musique/

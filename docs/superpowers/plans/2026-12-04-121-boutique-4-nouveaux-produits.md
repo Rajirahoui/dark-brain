@@ -2,8 +2,8 @@
 
 Issue: #121
 
-- [ ] Écrire les 4 fiches d'exemple au format Decathlon, avec photo et crédit
-- [ ] Les brancher dans le catalogue et la fiche produit (mention « fiche d'exemple »)
+- [x] Écrire les 4 fiches d'exemple au format Decathlon, avec photo et crédit
+- [x] Les brancher dans le catalogue et la fiche produit (mention « fiche d'exemple »)
 - [x] Relier les objets de la boutique 3D à leur fiche
-- [ ] Vérifier liste, fiches, liens 3D et « Voir dans le musée »
-- [ ] Livrer : /sync livrer
+- [x] Vérifier liste, fiches, liens 3D et « Voir dans le musée »
+- [x] Livrer : /sync livrer

@@ -6,4 +6,4 @@ Issue: #98
 - [x] Fiche vélo : photo, stock de la taille choisie et délai atelier
 - [x] Fiche chaussettes : photo et lots au choix, lot épuisé grisé
 - [x] Vérifier les deux fiches dans le navigateur
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

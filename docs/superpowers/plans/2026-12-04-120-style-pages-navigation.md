@@ -7,4 +7,4 @@ Issue: #120
 - [x] Habiller la liste de la boutique
 - [x] Soigner le casino et Ma collection sans perdre le tapis
 - [x] Habiller Compte (champs à 3:1)
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

@@ -566,7 +566,6 @@ async function traiterLot(lot) {
 // Cerveau à 100 % : musique à fond, stroboscope, écran qui tremble, confettis et cerveaux qui pleuvent.
 let dernierGlobal = null;
 const dernierPct = {};
-const DUREE_FIESTA = FIESTA.duree;
 const NEONS = ['#FF2D55', '#00F0FF', '#39FF14', '#FFD60A', '#BF5AF2', '#FF9F0A'];
 function exploser() {
   const c = $('chaos');
@@ -583,6 +582,8 @@ function exploser() {
 }
 async function fiesta(qui = 'CERVEAU') {
   const c = $('chaos');
+  const T = moteur.chronologie();  // la chanson locale si elle est prête, sinon la techno synthétisée
+  document.documentElement.style.setProperty('--temps', `${T.temps}s`);
   const gros = el('div', 'gros', '100 %');
   const sous = el('div', 'sous', `${qui} À 100 % !!!`);
   c.className = '';
@@ -600,7 +601,7 @@ async function fiesta(qui = 'CERVEAU') {
   danseurs.forEach((x, i) => {
     const d = el('div', 'danse', x);
     d.style.left = `${i * 8.3}vw`;
-    d.style.animationDelay = `${i % 2 ? FIESTA.temps / 2 : 0}s`;
+    d.style.animationDelay = `${i % 2 ? T.temps / 2 : 0}s`;
     c.append(d);
   });
   const couleurs = ['#FF2D55', '#0071E3', '#34C759', '#FFD60A', '#AF52DE', '#FF9F0A', '#FFFFFF'];
@@ -609,7 +610,7 @@ async function fiesta(qui = 'CERVEAU') {
     const b = el('div', 'bout', i % 4 === 0 ? trucs[i % trucs.length] : null);
     const taille = 8 + Math.random() * 22;
     Object.assign(b.style, { left: `${Math.random() * 100}vw`, animationDuration: `${2 + Math.random() * 4}s`,
-      animationDelay: `${Math.random() * (DUREE_FIESTA - 4)}s`, animationIterationCount: 1 + Math.floor(Math.random() * 3) });
+      animationDelay: `${Math.random() * (T.duree - 4)}s`, animationIterationCount: 1 + Math.floor(Math.random() * 3) });
     b.style.setProperty('--tour', `${(Math.random() * 6 - 3) * 360}deg`);
     if (i % 4 === 0) b.style.fontSize = `${40 + Math.random() * 80}px`;
     else Object.assign(b.style, { width: `${taille}px`, height: `${taille * (0.4 + Math.random())}px`,
@@ -620,38 +621,44 @@ async function fiesta(qui = 'CERVEAU') {
   document.body.classList.add('fiesta');
   // Déroulé calé sur la musique : montée (l'écran décolle et s'envole en tournant dans le tunnel, 99 %, 3, 2, 1),
   // un temps de noir total, puis le drop (retour dans le corps, strobo, glitch, explosions, mots qui défilent).
-  const temps = FIESTA.temps * 1000;
+  const temps = T.temps * 1000;
   const minuteurs = [];
-  const plus = (s, f) => minuteurs.push(setTimeout(f, s * 1000));
+  let decalage = 0;  // secondes de musique déjà jouées quand les minuteurs démarrent
+  const plus = (s, f) => minuteurs.push(setTimeout(f, Math.max(0, s - decalage) * 1000));
   const ecrire = texte => {  // un mot long rapetisse pour tenir dans l'écran
     gros.textContent = texte;
     gros.style.fontSize = [...texte].length > 5 ? `min(${Math.round(105 / [...texte].length)}vw, 50vh)` : '';
   };
-  document.documentElement.style.setProperty('--montee', `${FIESTA.vide - FIESTA.montee}s`);
-  plus(FIESTA.montee, () => {
-    c.classList.add('montee'); document.body.classList.add('montee');
-    ecrire('99 %'); sous.textContent = 'SORTEZ DE VOTRE CORPS…';
-  });
-  [3, 2, 1].forEach(k => plus(FIESTA.drop - (k + 1) * FIESTA.temps, () => ecrire(String(k))));
-  plus(FIESTA.vide, () => { c.classList.add('vide'); document.body.classList.add('vide'); });
-  plus(FIESTA.drop, () => {
-    c.classList.remove('montee', 'vide'); c.classList.add('drop');
-    document.body.classList.remove('montee', 'vide'); document.body.classList.add('drop');
-    ecrire('100 %');
-    sous.textContent = `${qui} À 100 % !!!`;
-    exploser(); exploser();
-    const mots = ['100 %', 'HARD', 'TECHNO', '🧠', 'BOUM', '100 %', 'HORS DU CORPS', '🔥'];
-    let i = 0;
-    minuteurs.push(setInterval(() => ecrire(mots[++i % mots.length]), temps * 2));
-    minuteurs.push(setInterval(exploser, temps * 2));
-  });
-  plus(FIESTA.fin, () => { minuteurs.forEach(m => clearInterval(m)); ecrire('100 %'); exploser(); exploser(); exploser(); });
-  try { await moteur.fiesta(); } finally {
+  // Minuteurs lancés quand la musique part : l'animation reste calée dessus.
+  const demarrer = (ecoule = 0) => {
+    decalage = ecoule;
+    document.documentElement.style.setProperty('--montee', `${T.vide - T.montee}s`);
+    plus(T.montee, () => {
+      c.classList.add('montee'); document.body.classList.add('montee');
+      ecrire('99 %'); sous.textContent = 'SORTEZ DE VOTRE CORPS…';
+    });
+    [3, 2, 1].forEach(k => plus(T.drop - (k + 1) * T.temps, () => ecrire(String(k))));
+    plus(T.vide, () => { c.classList.add('vide'); document.body.classList.add('vide'); });
+    plus(T.drop, () => {
+      c.classList.remove('montee', 'vide'); c.classList.add('drop');
+      document.body.classList.remove('montee', 'vide'); document.body.classList.add('drop');
+      ecrire('100 %');
+      sous.textContent = `${qui} À 100 % !!!`;
+      exploser(); exploser();
+      const mots = T.mots;
+      let i = 0;
+      minuteurs.push(setInterval(() => ecrire(mots[++i % mots.length]), temps * 2));
+      minuteurs.push(setInterval(exploser, temps * 2));
+    });
+    plus(T.fin, () => { minuteurs.forEach(m => clearInterval(m)); ecrire('100 %'); exploser(); exploser(); exploser(); });
+  };
+  try { await moteur.fiesta(T, demarrer); } finally {
     minuteurs.forEach(m => { clearTimeout(m); clearInterval(m); });
     document.body.classList.remove('fiesta', 'drop', 'montee', 'vide');
     c.hidden = true;
     c.className = '';
     c.replaceChildren();
+    document.documentElement.style.removeProperty('--temps');
   }
 }
 function lancerFiesta(qui) {
@@ -664,6 +671,8 @@ function annoncer(lot) {
 
 // Clips d'annonceur (voix.py) : absents → voix du navigateur.
 fetch('/voix/index.json', { cache: 'no-store' }).then(r => r.json()).then(moteur.chargerClips).catch(() => {});
+// Chanson de la fiesta (scripts/ecran/musique/fiesta.mp3, locale) ; fiesta.json optionnel pour régler ses temps.
+fetch('/musique/fiesta.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(cfg => moteur.chargerChanson(cfg));
 etatSon();
 charger();
 setInterval(charger, 5000);

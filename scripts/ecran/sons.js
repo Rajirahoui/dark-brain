@@ -65,6 +65,22 @@ FIESTA.drop = FIESTA.montee + FIESTA.mesuresMontee * FIESTA.mesure;
 FIESTA.vide = FIESTA.drop - FIESTA.temps;
 FIESTA.fin = FIESTA.drop + FIESTA.mesuresDrop * FIESTA.mesure;
 FIESTA.duree = FIESTA.fin + 3;
+FIESTA.mots = ['100 %', 'HARD', 'TECHNO', '🧠', 'BOUM', '100 %', 'HORS DU CORPS', '🔥'];
+
+// Chanson de la fiesta : fichier local scripts/ecran/musique/fiesta.mp3 (jamais commité : musique sous droits).
+// Temps en secondes dans le fichier : on démarre à `debut`, le gros refrain tombe à `refrain`, on joue encore
+// `apres` secondes puis on baisse le son en `fondu` secondes. Réglables dans musique/fiesta.json.
+const CHANSON_DEFAUT = { debut: 49.86, refrain: 59.86, bpm: 128.5, apres: 32, fondu: 3 };
+
+// Même déroulé que FIESTA, mais calé sur la chanson : la montée finit pile au refrain.
+function chronologieChanson(cfg) {
+  const c = { ...CHANSON_DEFAUT, ...(cfg || {}) };
+  const temps = 60 / c.bpm;
+  const drop = c.refrain - c.debut;
+  const fin = drop + c.apres;
+  return { chanson: true, debut: c.debut, fondu: c.fondu, temps, montee: Math.min(2, drop / 2), drop, vide: drop - temps,
+    fin, duree: fin + c.fondu, mots: ['100 %', 'FREED', 'FROM', 'DESIRE', '🧠', '100 %', 'HORS DU CORPS', '🔥'] };
+}
 
 // Hard techno originale, tout synthétisé : grosse caisse saturée avec son rumble (réverbe filtrée et distordue,
 // étouffée à chaque coup), basse acide saturée, stabs industriels, charleston en double croches, sirènes.
@@ -315,10 +331,59 @@ function creerMoteur() {
 
   // Cerveau à 100 % : morceau techno original synthétisé, à fond (voir FIESTA pour le déroulé).
   // Se résout à la fin prévue, avec ou sans son (l'animation garde son rythme).
-  moteur.fiesta = () => {
-    if (ctx && moteur.actif && !moteur.muet) jouerTechno(ctx, moteur);
-    return attendre(FIESTA.duree * 1000);
+  // Chanson locale : préchargée ; absente ou illisible → techno synthétisée.
+  moteur.chanson = null;
+  // Le fichier est chargé en mémoire : le serveur ne sert pas de morceaux (Range), sans quoi on ne pourrait pas
+  // sauter au début du passage choisi.
+  moteur.chargerChanson = (cfg, src = '/musique/fiesta.mp3') => {
+    if (typeof Audio === 'undefined' || typeof fetch === 'undefined') return Promise.resolve();
+    return fetch(src).then(r => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))).then(blob => {
+      const a = new Audio(URL.createObjectURL(blob));
+      a.preload = 'auto';
+      a.addEventListener('canplaythrough', () => { moteur.chanson = { audio: a, T: chronologieChanson(cfg) }; }, { once: true });
+      a.addEventListener('error', () => { moteur.chanson = null; });
+      a.load();
+    }).catch(() => { moteur.chanson = null; });  // pas de chanson : techno synthétisée
   };
+
+  // Déroulé de la prochaine fiesta : la chanson si elle est prête et que le son est actif, sinon FIESTA.
+  moteur.chronologie = () => (moteur.chanson && moteur.actif && !moteur.muet ? moteur.chanson.T : FIESTA);
+
+  // Joue la fiesta selon T et appelle `auDemarrage(ecoule)` quand le son part (tout de suite sans son), avec les
+  // secondes déjà jouées : l'animation se cale sur la position réelle de la musique. Se résout à la fin de T.
+  moteur.fiesta = (T = FIESTA, auDemarrage = () => {}) => new Promise(fin => {
+    let parti = false;
+    const partir = () => {
+      if (parti) return;
+      parti = true;
+      const ecoule = T.chanson && moteur.chanson ? Math.max(0, moteur.chanson.audio.currentTime - T.debut) : 0;
+      auDemarrage(ecoule);
+      setTimeout(fin, (T.duree - ecoule) * 1000);
+    };
+    if (T.chanson && moteur.chanson) {
+      const a = moteur.chanson.audio;
+      moteur.fiestaAudio = a;
+      a.volume = moteur.muet ? 0 : 1;
+      a.currentTime = T.debut;
+      a.addEventListener('playing', partir, { once: true });
+      // Fondu à partir de T.fin, puis arrêt.
+      const pas = 50;
+      const fondu = () => {
+        const debutFondu = Date.now();
+        const id = setInterval(() => {
+          const x = Math.min(1, (Date.now() - debutFondu) / (T.fondu * 1000));
+          if (!moteur.muet) a.volume = Math.max(0, 1 - x);
+          if (x >= 1) { clearInterval(id); a.pause(); moteur.fiestaAudio = null; }
+        }, pas);
+      };
+      a.addEventListener('playing', () => setTimeout(fondu, (T.fin - (a.currentTime - T.debut)) * 1000), { once: true });
+      a.play().catch(partir);  // lecture refusée : l'animation part quand même, sans son
+      setTimeout(partir, 3000);  // secours si 'playing' ne vient jamais
+      return;
+    }
+    if (ctx && moteur.actif && !moteur.muet) jouerTechno(ctx, moteur);
+    partir();
+  });
 
   // Touche M : coupe aussi la phrase en cours.
   moteur.basculerMuet = () => {
@@ -326,10 +391,11 @@ function creerMoteur() {
     if (moteur.muet && typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
     if (moteur.muet && moteur.audio) moteur.audio.pause();
     if (moteur.fiestaSortie) moteur.fiestaSortie.gain.value = moteur.muet ? 0 : 1;
+    if (moteur.fiestaAudio) moteur.fiestaAudio.volume = moteur.muet ? 0 : 1;
     return moteur.muet;
   };
 
   return moteur;
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { FIESTA, OBJECTIFS, nouveaux, planifier, creerMoteur, dureeBandeau };
+if (typeof module !== 'undefined' && module.exports) module.exports = { FIESTA, CHANSON_DEFAUT, chronologieChanson, OBJECTIFS, nouveaux, planifier, creerMoteur, dureeBandeau };

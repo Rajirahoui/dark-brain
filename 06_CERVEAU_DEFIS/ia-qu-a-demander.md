@@ -42,13 +42,20 @@ Un serveur MCP branché sur le vrai site du musée, pas une démo à part, pour 
 
 **Le défi est recevable** (4 tools, dont 2 qui agissent). Reste côté infra : la prod (404), et `SUPABASE_SECRET_KEY` + `MCP_JETON` dans le `.env` du VPS, sinon l'écriture répond « réessaie ».
 
+## État à 5h20 (vérifié en prod par Johan)
+
+- La prod sert `50a58ee`, qui contient la confirmation en deux temps et la protection contre l'injection (#91, #92) : le déploiement en attente signalé à 4h15 est passé.
+- `https://ndli.maxdevtech.fr/api/mcp` répond : `tools/list` renvoie les **5** tools (`demasquer_bobard` en plus, #93).
+- Lecture sans jeton : `demasquer_bobard` sur « téléportation » répond « Bobard démasqué ».
+- Écriture sans jeton refusée : `composer_visite` répond qu'il faut un jeton (`Authorization: Bearer`).
+
 ## À dire au jury
 Le musée se consulte et s'enrichit depuis Claude : on cherche une invention, on lit sa fiche, on propose une invention (jamais publiée sans modération) et on compose une visite. L'écriture demande un jeton, chaque texte est modéré, et ce qu'écrit un visiteur est passé à l'IA comme une donnée, jamais comme une instruction.
 
 ## Dépôt : check-list
 - [x] #27 fusionnée : 4 tools (vérifier `tools/list` en ligne après le déploiement).
 - [x] Tester en ligne avec le jeton (pré-prod, 23h) : `tools/list` renvoie les 4 tools ; `composer_visite` (climat, 10 min, collégien) enregistre la visite et son lien ouvre la page avec 5 étapes.
-- [ ] `https://ndli.maxdevtech.fr/api/mcp` répond en prod (sinon déposer l'adresse preprod).
+- [x] `https://ndli.maxdevtech.fr/api/mcp` répond en prod, 5 tools (vérifié à 5h20).
 - [ ] Vérifier sur la page du défi où et sous quelle forme déposer.
 - [ ] Déposer : adresse MCP + lien du repo + lien du README client (`src/app/api/mcp/README.md`).
 - [ ] Ne jamais déposer le jeton : le jury teste l'écriture en démo, ou on lui donne un jeton à part.

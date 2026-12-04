@@ -18,7 +18,7 @@ Dès 18h : écrire le scénario de démo à partir du parcours · 23h : premier 
 ## Checklist
 - [ ] Scénario de démo de 2 minutes, testé en ligne sur téléphone.
 - [ ] Données de démo prêtes (avec BACK).
-- [ ] `app/README.md` : quoi, URL, comment lancer.
+- [x] `app/README.md` : quoi, URL, comment lancer (avec une section par défi : casino, MCP, boutique Caméléon, GreenSkill).
 - [ ] GATE Livraison passée à 7h.
 - [ ] Retro faite et transmise à Raji (pour le corpus privé).
 

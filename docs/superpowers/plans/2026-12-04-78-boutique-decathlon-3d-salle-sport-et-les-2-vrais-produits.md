@@ -7,5 +7,5 @@ Issue: #78
 - [x] Relier les vélos et un bac de chaussettes à leur fiche
 - [x] Ajouter le lien « Voir dans le musée » sur la fiche produit
 - [x] Vérifier dans le navigateur, aller et retour
-- [ ] Garder la Quality Gate verte
+- [x] Garder la Quality Gate verte
 - [ ] Livrer : /sync livrer

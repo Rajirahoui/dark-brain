@@ -45,9 +45,9 @@ Tout est sur `main` de `Rajirahoui/Nuit-de-l-info-2026`.
 Le script note notre code 100/100 : il ne trouve aucun motif gourmand. La passe guidée par le skill a quand même trouvé 3 gaspillages que les motifs ne voient pas (une police jamais utilisée, deux jeux qui envoyaient tout le texte du musée au navigateur). La mesure est honnête : le poids baisse, le score de performance Lighthouse ne bouge pas de façon mesurable.
 
 ## Dépôt : check-list
-- [ ] Vérifier sur la page du défi où et sous quelle forme déposer (le lien du repo suffit-il ?).
-- [ ] Déposer : lien du repo + chemin du skill (`.claude/skills/greenskill-analyser/`) + lien vers la section « Sobriété » du README.
-- [ ] Joindre `rapport-greenskill.html` si un fichier est demandé (le produire : `npm run -s greenskill -- --json > .greenskill/resultat.json && node .claude/skills/greenskill-analyser/rapport.mjs`).
+- [x] Vérifier sur la page du défi où et sous quelle forme déposer (le lien du repo suffit-il ?).
+- [x] Déposer : lien du repo + chemin du skill (`.claude/skills/greenskill-analyser/`) + lien vers la section « Sobriété » du README.
+- [x] Joindre `rapport-greenskill.html` si un fichier est demandé (le produire : `npm run -s greenskill -- --json > .greenskill/resultat.json && node .claude/skills/greenskill-analyser/rapport.mjs`). Remplacé par le PDF de rendu (deux passes, coût en tokens mesuré contre le gain).
 
 ## Rendu
 - [x] Fait selon les modalités, à 05h30 le 4/12, par Frizx (dépôt sur nuitdelinfo.com).

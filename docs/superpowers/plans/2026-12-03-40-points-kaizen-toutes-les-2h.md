@@ -7,5 +7,5 @@ Issue: #40
 - [x] Point de 23h
 - [x] Point de 1h
 - [x] Point de 3h
-- [ ] Point de 5h
-- [ ] Livrer : /sync livrer (PR appli qui ferme #40)
+- [x] Point de 5h
+- [x] Livrer : /sync livrer (PR appli qui ferme #40)

@@ -10,4 +10,4 @@ Issue: #83
 - [x] Livrer : /sync livrer (PR appli #96 : salles à la demande, et correctif du résumé de déploiement ; préprod 84e11eb)
 - [x] Mesurer sur un vrai téléphone en préprod : 21 i/s, résolution déjà au plancher (×0,75) ; le goulot est le nombre d'appels de dessin (environ 1 000 dans le champ à l'entrée)
 - [x] Moins d'appels de dessin : murs à une face par matériau, salles à la demande par défaut au toucher (`?zones=0` pour l'ancien mode), salles cachées non recalculées
-- [ ] Livrer : /sync livrer (PR appli #103, qui ferme #83)
+- [x] Livrer : /sync livrer (PR appli #103, qui ferme #83 ; préprod a6d1f17)

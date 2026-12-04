@@ -8,4 +8,4 @@ Issue: #78
 - [x] Ajouter le lien « Voir dans le musée » sur la fiche produit
 - [x] Vérifier dans le navigateur, aller et retour
 - [x] Garder la Quality Gate verte
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

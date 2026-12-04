@@ -4,4 +4,4 @@ Issue: #131
 
 - [x] Limiter la hauteur du musée au doigt et laisser défiler la page
 - [x] Corriger le texte de la salle Santé
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

@@ -6,4 +6,4 @@ Issue: #73
 - [x] Écrire les tests des liens (5 types, `?voir=`)
 - [x] Écrire `planDuMusee` jusqu'aux tests verts
 - [x] Écrire `lienDe`, `urlVoir` et `idVoir` jusqu'aux tests verts
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

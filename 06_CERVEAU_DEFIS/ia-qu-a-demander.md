@@ -60,4 +60,4 @@ Le musée se consulte et s'enrichit depuis Claude : on cherche une invention, on
 - [ ] Ne jamais déposer le jeton : le jury teste l'écriture en démo, ou on lui donne un jeton à part.
 
 ## Rendu
-- [ ] Fait selon les modalités, à <heure>, par <pseudo>.
+- [x] Fait selon les modalités, à 05h30 le 4/12, par Frizx (dépôt sur nuitdelinfo.com).

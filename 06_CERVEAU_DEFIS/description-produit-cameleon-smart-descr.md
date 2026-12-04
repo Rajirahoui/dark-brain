@@ -31,4 +31,4 @@ Une page produit qui change d'interface, de discours et de fonctions selon l'art
 - #42 Fiches défis à jour + dépôt de chaque défi
 
 ## Rendu
-- [ ] Fait selon les modalités, à <heure>, par <pseudo>.
+- [x] Fait selon les modalités, à 05h30 le 4/12, par Frizx (dépôt sur nuitdelinfo.com).

@@ -50,4 +50,4 @@ Le script note notre code 100/100 : il ne trouve aucun motif gourmand. La passe 
 - [ ] Joindre `rapport-greenskill.html` si un fichier est demandé (le produire : `npm run -s greenskill -- --json > .greenskill/resultat.json && node .claude/skills/greenskill-analyser/rapport.mjs`).
 
 ## Rendu
-- [ ] Fait selon les modalités, à <heure>, par <pseudo>.
+- [x] Fait selon les modalités, à 05h30 le 4/12, par Frizx (dépôt sur nuitdelinfo.com).

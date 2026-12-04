@@ -44,12 +44,34 @@ header { display: flex; justify-content: space-between; align-items: center; hei
 #chaos .gros { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; white-space: nowrap;
   font: 900 min(34vw, 60vh) / .9 Inter, system-ui, sans-serif; letter-spacing: -.06em; color: #FFFFFF;
   text-shadow: 0 0 40px #FF2D55, 8px 8px 0 #0071E3, -8px -8px 0 #34C759; animation: boum .43s ease-out infinite; }
-#chaos .sous { position: absolute; left: 0; right: 0; bottom: 8vh; text-align: center; color: #FFFFFF;
+#chaos .sous { position: absolute; left: 0; right: 0; bottom: 14vh; z-index: 2; text-align: center; color: #FFFFFF;
   font: 900 7vw Inter, system-ui, sans-serif; text-shadow: 0 0 30px #000; animation: tremble .1s infinite; }
 #chaos .bout { position: absolute; top: -12vh; animation: chute linear forwards; will-change: transform; }
 #chaos .rayon { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; opacity: .45;
   background: repeating-conic-gradient(#FFD60A 0 10deg, transparent 10deg 20deg); animation: tourne 2s linear infinite; }
-body.fiesta #scene { animation: secousse .12s infinite, arcenciel 1s linear infinite; }
+:root { --temps: .4286s; }  /* un temps à 140 BPM, comme FIESTA dans sons.js */
+#chaos .flash { position: absolute; inset: 0; background: #FFFFFF; mix-blend-mode: overlay; animation: flash var(--temps) ease-out infinite; }
+#chaos .laser { position: absolute; bottom: -5vh; width: .7vw; height: 160vh; transform-origin: 50% 100%; border-radius: 1vw;
+  background: currentColor; box-shadow: 0 0 20px currentColor, 0 0 60px currentColor; mix-blend-mode: screen;
+  animation: balaie calc(var(--temps) * 4) ease-in-out infinite alternate; }
+#chaos .boule { position: absolute; left: 50%; top: -3vh; font-size: 20vh; line-height: 1; transform-origin: 50% -40vh;
+  animation: balance calc(var(--temps) * 2) ease-in-out infinite alternate; filter: drop-shadow(0 0 40px #FFFFFF); }
+#chaos .danse { position: absolute; bottom: 1vh; font-size: 10vh; line-height: 1; animation: saute var(--temps) ease-in-out infinite; }
+#chaos .eclat { position: absolute; left: 50%; top: 50%; width: 1.6vw; height: 1.6vw; border-radius: 50%; animation: explose 1.2s ease-out forwards; }
+#chaos.montee .gros { animation: boum calc(var(--temps) / 2) ease-out infinite; color: #FFD60A; }
+#chaos.montee .flash { animation-duration: calc(var(--temps) / 2); }
+#chaos.drop { animation-duration: calc(var(--temps) / 4); }
+#chaos.drop .gros { animation-duration: calc(var(--temps) / 2); }
+#chaos.drop .rayon { animation-duration: .6s; opacity: .7; }
+body.fiesta #scene { animation: secousse .12s infinite, arcenciel 1s linear infinite, pompe var(--temps) ease-out infinite; }
+body.fiesta.drop #scene { animation: secousse .07s infinite, folie calc(var(--temps) * 2) steps(2) infinite, pompe var(--temps) ease-out infinite; }
+@keyframes flash { 0% { opacity: .75; } 100% { opacity: 0; } }
+@keyframes balaie { from { transform: rotate(var(--de)); } to { transform: rotate(var(--a)); } }
+@keyframes balance { from { transform: translateX(-50%) rotate(-14deg); } to { transform: translateX(-50%) rotate(14deg); } }
+@keyframes saute { 0%, 100% { transform: translateY(0) rotate(-12deg); } 50% { transform: translateY(-7vh) rotate(12deg) scale(1.15); } }
+@keyframes explose { from { transform: translate(-50%, -50%); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); opacity: 0; } }
+@keyframes pompe { 0% { scale: 1.035; } 100% { scale: 1; } }
+@keyframes folie { 0% { filter: invert(1) hue-rotate(90deg) saturate(4); } 100% { filter: hue-rotate(270deg) saturate(4); } }
 @keyframes strobe { 0% { background: rgba(255,45,85,.55); } 25% { background: rgba(0,113,227,.55); } 50% { background: rgba(52,199,89,.55); } 75% { background: rgba(255,214,10,.55); } }
 @keyframes boum { 0% { transform: translate(-50%, -50%) scale(1.25) rotate(-4deg); } 100% { transform: translate(-50%, -50%) scale(.9) rotate(4deg); } }
 @keyframes tremble { 0% { transform: translate(0, 0); } 33% { transform: translate(-6px, 4px); } 66% { transform: translate(5px, -5px); } }
@@ -527,10 +549,43 @@ async function traiterLot(lot) {
 // Cerveau à 100 % : musique à fond, stroboscope, écran qui tremble, confettis et cerveaux qui pleuvent.
 let dernierGlobal = null;
 const dernierPct = {};
-const DUREE_FIESTA = 24;
+const DUREE_FIESTA = FIESTA.duree;
+const NEONS = ['#FF2D55', '#00F0FF', '#39FF14', '#FFD60A', '#BF5AF2', '#FF9F0A'];
+function exploser() {
+  const c = $('chaos');
+  for (let i = 0; i < 60; i++) {
+    const e = el('div', 'eclat');
+    const angle = Math.random() * 2 * Math.PI, dist = 20 + Math.random() * 50;
+    e.style.setProperty('--dx', `${Math.cos(angle) * dist}vmax`);
+    e.style.setProperty('--dy', `${Math.sin(angle) * dist}vmax`);
+    e.style.background = NEONS[i % NEONS.length];
+    e.style.boxShadow = `0 0 20px ${NEONS[i % NEONS.length]}`;
+    c.append(e);
+    setTimeout(() => e.remove(), 1300);
+  }
+}
 async function fiesta(qui = 'CERVEAU') {
   const c = $('chaos');
-  c.replaceChildren(el('div', 'rayon'), el('div', 'gros', '100 %'), el('div', 'sous', `${qui} À 100 % !!!`));
+  const gros = el('div', 'gros', '100 %');
+  const sous = el('div', 'sous', `${qui} À 100 % !!!`);
+  c.className = '';
+  c.replaceChildren(el('div', 'rayon'), el('div', 'flash'), gros, sous, el('div', 'boule', '🪩'));
+  for (let i = 0; i < 8; i++) {  // lasers qui balaient depuis le bas
+    const l = el('div', 'laser');
+    l.style.left = `${5 + i * 12.8}vw`;
+    l.style.color = NEONS[i % NEONS.length];
+    l.style.setProperty('--de', `${-50 + Math.random() * 30}deg`);
+    l.style.setProperty('--a', `${20 + Math.random() * 30}deg`);
+    l.style.animationDelay = `${-Math.random() * 2}s`;
+    c.append(l);
+  }
+  const danseurs = ['🧠', '🕺', '💃', '🧠', '🤖', '🧠', '🕺', '💃', '🧠', '👽', '🧠', '🕺'];
+  danseurs.forEach((x, i) => {
+    const d = el('div', 'danse', x);
+    d.style.left = `${i * 8.3}vw`;
+    d.style.animationDelay = `${i % 2 ? FIESTA.temps / 2 : 0}s`;
+    c.append(d);
+  });
   const couleurs = ['#FF2D55', '#0071E3', '#34C759', '#FFD60A', '#AF52DE', '#FF9F0A', '#FFFFFF'];
   const trucs = ['🧠', '🧠', '🎉', '🔥', '🚀', '💥', '🎊', '⚡'];
   for (let i = 0; i < 260; i++) {
@@ -546,9 +601,29 @@ async function fiesta(qui = 'CERVEAU') {
   }
   c.hidden = false;
   document.body.classList.add('fiesta');
-  try { await moteur.fiesta(DUREE_FIESTA); } finally {
-    document.body.classList.remove('fiesta');
+  // Déroulé calé sur la musique : montée (99 %, 3, 2, 1), puis drop (explosions, mots qui défilent).
+  const temps = FIESTA.temps * 1000;
+  const minuteurs = [];
+  const plus = (s, f) => minuteurs.push(setTimeout(f, s * 1000));
+  plus(FIESTA.montee, () => { c.classList.add('montee'); gros.textContent = '99 %'; sous.textContent = 'ATTENTION…'; });
+  [3, 2, 1].forEach(k => plus(FIESTA.drop - k * FIESTA.temps, () => { gros.textContent = String(k); }));
+  plus(FIESTA.drop, () => {
+    c.classList.replace('montee', 'drop');
+    document.body.classList.add('drop');
+    gros.textContent = '100 %';
+    sous.textContent = `${qui} À 100 % !!!`;
+    exploser();
+    const mots = ['100 %', 'TECHNO', '🧠', 'BOUM', '100 %', 'FIESTA', '🔥'];
+    let i = 0;
+    minuteurs.push(setInterval(() => { gros.textContent = mots[++i % mots.length]; }, temps * 2));
+    minuteurs.push(setInterval(exploser, temps * 4));
+  });
+  plus(FIESTA.fin, () => { minuteurs.forEach(m => clearInterval(m)); gros.textContent = '100 %'; exploser(); exploser(); });
+  try { await moteur.fiesta(); } finally {
+    minuteurs.forEach(m => { clearTimeout(m); clearInterval(m); });
+    document.body.classList.remove('fiesta', 'drop');
     c.hidden = true;
+    c.className = '';
     c.replaceChildren();
   }
 }

@@ -2,7 +2,7 @@
 
 Issue: #130
 
-- [ ] Pastilles de grade aux couleurs de la maquette
-- [ ] Habiller la fiche invention (sourcil, titre, photo encadrée)
-- [ ] Habiller les pages défis et ajouter « Voir dans le musée »
+- [x] Pastilles de grade aux couleurs de la maquette
+- [x] Habiller la fiche invention (sourcil, titre, photo encadrée)
+- [x] Habiller les pages défis et ajouter « Voir dans le musée »
 - [ ] Livrer : /sync livrer

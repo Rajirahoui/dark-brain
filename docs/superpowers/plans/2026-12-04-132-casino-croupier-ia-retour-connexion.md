@@ -2,7 +2,7 @@
 
 Issue: #132
 
-- [ ] Consigne du croupier et textes de repli au tutoiement
-- [ ] Annoncer le texte réécrit par l'IA dans la boutique
-- [ ] Revenir au jeu après connexion
+- [x] Consigne du croupier et textes de repli au tutoiement
+- [x] Annoncer le texte réécrit par l'IA dans la boutique
+- [x] Revenir au jeu après connexion
 - [ ] Livrer : /sync livrer

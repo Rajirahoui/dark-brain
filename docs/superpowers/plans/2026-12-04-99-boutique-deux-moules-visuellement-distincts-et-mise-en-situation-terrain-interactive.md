@@ -7,4 +7,4 @@ Issue: #99
 - [x] Un ordre de blocs propre à chaque gabarit (testé)
 - [x] Un thème visuel par gabarit (quotidien léger, technique), contrastes vérifiés (testé)
 - [x] Vérifier en vrai : on reconnaît le gabarit sans lire le titre, le terrain change les conseils, Lighthouse 100
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

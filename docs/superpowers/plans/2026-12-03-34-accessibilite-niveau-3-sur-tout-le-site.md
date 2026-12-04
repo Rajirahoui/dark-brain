@@ -7,6 +7,6 @@ Issue: #34
 - [x] Panneau d'accessibilité utilisable au clavier et lien « Aller au contenu » (testé)
 - [x] Lecture à voix haute du contenu (Web Speech), avec repli si le navigateur ne la gère pas (testé)
 - [x] Brancher le panneau et le lien d'évitement dans la mise en page commune (#15) avec Lucien
-- [ ] Passe clavier et contrastes sur le parcours principal (accueil, salle, fiche), corrections signalées aux auteurs
+- [x] Passe clavier et contrastes sur le parcours principal (accueil, salle, fiche), corrections signalées aux auteurs
 - [x] Lighthouse accessibilité au-dessus de 90 sur les pages principales, en préprod
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

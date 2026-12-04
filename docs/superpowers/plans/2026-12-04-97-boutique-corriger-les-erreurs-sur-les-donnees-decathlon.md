@@ -8,4 +8,4 @@ Issue: #97
 - [x] Lot épuisé : le signaler et l'exclure du prix « à partir de » (testé)
 - [x] /boutique/999 : page introuvable (testé)
 - [x] Vérifier chaque chiffre affiché contre le JSON, et aucun lien en 404
-- [ ] Livrer : /sync livrer
+- [x] Livrer : /sync livrer

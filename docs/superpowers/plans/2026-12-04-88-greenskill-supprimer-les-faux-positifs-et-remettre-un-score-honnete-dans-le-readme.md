@@ -2,8 +2,8 @@
 
 Issue: #88
 
-- [ ] Compter une fonction déclarée dans un bloc comme un gestionnaire de clic (test faux positif)
-- [ ] Passer en « mineure » les .map imbriqués dans le JSX (test)
-- [ ] Sortir du score une détection au statut ignoree (test)
-- [ ] Relancer npm run greenskill sur main et écrire le score réel dans « Sobriété »
+- [x] Compter une fonction déclarée dans un bloc comme un gestionnaire de clic (test faux positif)
+- [x] Passer en « mineure » les .map imbriqués dans le JSX (test)
+- [x] Sortir du score une détection au statut ignoree (test)
+- [x] Relancer npm run greenskill sur main et écrire le score réel dans « Sobriété » (78/100, B)
 - [ ] Livrer : /sync livrer

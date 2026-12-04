@@ -72,4 +72,4 @@ Travailler comme une usine logicielle Toyota : Quality Gate verte, tests, couver
 - #87 : rendre le check `SonarCloud Code Analysis` obligatoire sur `main`, tenir 15 à 20 commits/h, geler `main` à **7h00**.
 
 ## Rendu
-- [ ] Fait selon les modalités, à <heure>, par <pseudo>.
+- [x] Fait selon les modalités, à 05h30 le 4/12, par Frizx (dépôt sur nuitdelinfo.com).

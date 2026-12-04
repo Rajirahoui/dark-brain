@@ -58,4 +58,4 @@ Relu contre le texte officiel. Sur `main` : 4 jeux qui répondent en pré-prod (
 Abandonnés ou orphelins : #36 Roue du Temps ; #77 pointe vers `/casino/roue`, qui n'existe pas.
 
 ## Rendu
-- [ ] Fait selon les modalités, à <heure>, par <pseudo>.
+- [x] Fait selon les modalités, à 05h30 le 4/12, par Frizx (dépôt sur nuitdelinfo.com).

@@ -45,4 +45,4 @@ Relu contre le texte officiel et le JSON d'origine de Decathlon. Les pages `/bou
 | 4 IA contextuelle (bonus) | ~60 % | un encadré de 80 mots, la page ne change pas ; tri des avis indépendant du niveau | #100 |
 
 ## Rendu
-- [ ] Fait selon les modalités, à <heure>, par <pseudo>.
+- [x] Fait selon les modalités, à 05h30 le 4/12, par Frizx (dépôt sur nuitdelinfo.com).

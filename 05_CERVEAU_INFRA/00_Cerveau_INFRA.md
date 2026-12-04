@@ -22,11 +22,11 @@ Que l'appli soit **en ligne à 20h** et le reste jusqu'à 8h01, déployée depui
 `wizard` (script guidé pour les étapes que seul un humain peut faire : comptes, clés) · `diagnosing-bugs` · `/savoir` (règles de rendu).
 
 ## Checklist
-- [ ] Hébergeur choisi selon la stack, compte prêt.
-- [ ] Page vide en ligne avant 18h, appli à 20h.
-- [ ] Déploiement automatique depuis `main` seulement.
-- [ ] Variables d'environnement configurées sur l'hébergeur, rien dans le repo.
-- [ ] Revenir en arrière en 2 minutes : `revert` de la PR fautive sur `main`.
+- [x] Hébergeur choisi selon la stack, compte prêt.
+- [x] Page vide en ligne avant 18h, appli à 20h.
+- [x] Déploiement automatique depuis `main` seulement.
+- [x] Variables d'environnement configurées sur l'hébergeur, rien dans le repo.
+- [x] Revenir en arrière en 2 minutes : `revert` de la PR fautive sur `main`.
 
 ## Fichiers
 - [Recette : mise en ligne](Recette_mise_en_ligne.md)

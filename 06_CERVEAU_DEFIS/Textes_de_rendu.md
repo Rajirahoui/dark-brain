@@ -3,6 +3,7 @@
 > Cerveau [DÉFIS](00_Cerveau_DEFIS.md) · tâche #42 · à coller dans le formulaire de dépôt de chaque défi sur nuitdelinfo.com (avant le gel de 7h45).
 > Équipe **Les Cafards du Net** (EPSI Lille) · site : https://ndli.maxdevtech.fr · code : https://github.com/Rajirahoui/Nuit-de-l-info-2026
 > Liens et chiffres vérifiés le 4/12 à 4h. Si le formulaire limite la longueur, garder le **résumé** et la partie **À tester**.
+> **Version PDF**, une page par défi, si le dépôt demande un fichier : `06_CERVEAU_DEFIS/rendus/Defi-<nom>.pdf`.
 
 ---
 
